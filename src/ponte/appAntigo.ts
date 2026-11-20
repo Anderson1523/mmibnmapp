@@ -137,6 +137,15 @@ export function marcarSecaoAberta(secao: string): void {
   appAntigo().__secAtual = secao;
 }
 
+/** Abre as ferramentas do app antigo (metrônomo / afinador). */
+export function abrirFerramentas(): void {
+  try {
+    (appAntigo() as { abrirFerramentas?: () => void }).abrirFerramentas?.();
+  } catch {
+    /* ferramentas indisponíveis: ignora */
+  }
+}
+
 /* ------------------------------- Arquivos ------------------------------- */
 
 export async function reduzirImagem(arquivo: Blob, lado = 1600, qualidade = 0.8): Promise<Blob> {

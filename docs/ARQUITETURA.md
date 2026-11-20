@@ -170,7 +170,7 @@ são lançadas como erro e a tela mostra `Erro: ...`.
 | Membros | `membros.js` | ⏳ |
 | Academia | `academia.js` | ✅ Migrada (seções, Drive, importação) |
 | Avisos / Central | `avisos.js`, `central.js` | ⏳ |
-| Ensaios | `ensaio.js` | ⏳ |
+| Ensaios | `ensaio.js` | ✅ Migrado (presença + cronômetro) |
 | Músicas cantadas | `cantadas.js` | ⏳ |
 | Cantor Cristão / Harpa / HCC | `cantor.js`, `harpa.js`, `hinos.js`, `harpa_data.js` | ⏳ |
 | Culto / Setlist | `culto.js` | ⏳ |

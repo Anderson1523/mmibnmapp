@@ -1,0 +1,43 @@
+/* ================================================================
+   TELA DE ENSAIOS — lista de ensaios → detalhe (presença + músicas
+   com cronômetro). Cores e componentes base vêm do tema.
+================================================================ */
+.en-tela { display: grid; gap: var(--espaco-4); color: var(--cor-texto); }
+.en-titulo { margin: 0; font-size: 22px; font-weight: 800; color: var(--cor-marca-forte); display: flex; align-items: center; gap: 8px; }
+[data-theme="dark"] .en-titulo { color: var(--cor-texto); }
+.en-acoes { display: flex; gap: var(--espaco-2); flex-wrap: wrap; }
+.en-sub { font-size: 12.5px; font-weight: 800; color: var(--cor-texto-suave); margin: var(--espaco-2) 0 0; }
+.en-data { font-size: 13.5px; color: var(--cor-texto-suave); }
+
+/* Lista de ensaios */
+.en-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-2); }
+.en-card {
+  display: grid; gap: 3px; width: 100%; text-align: left;
+  background: var(--cor-cartao); border: 1px solid var(--cor-borda); border-radius: var(--raio);
+  padding: var(--espaco-3) var(--espaco-4); cursor: pointer; font: inherit; color: inherit;
+}
+.en-card:focus-visible { outline: none; box-shadow: var(--foco); }
+.en-card__nome { font-weight: 800; color: var(--cor-texto); font-size: 15.5px; }
+.en-card__info { color: var(--cor-texto-suave); font-size: 12.5px; }
+
+/* Caixa de linhas (presença e músicas) */
+.en-caixa { list-style: none; margin: 0; padding: 0; background: var(--cor-cartao); border: 1px solid var(--cor-borda); border-radius: var(--raio); overflow: hidden; }
+.en-presenca { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--cor-borda); background: none; color: var(--cor-texto); font: inherit; font-size: 14px; cursor: pointer; }
+.en-presenca:last-child { border-bottom: 0; }
+.en-presenca.marcado { background: var(--cor-positivo-fundo); color: var(--cor-positivo); font-weight: 700; }
+.en-presenca__nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.en-musica { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--cor-borda); font-size: 14px; }
+.en-musica:last-child { border-bottom: 0; }
+.en-musica__nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.en-musica__tempo { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--cor-texto-suave); min-width: 56px; text-align: right; }
+.en-cron {
+  min-height: 34px; min-width: 92px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid var(--cor-borda); background: var(--cor-cartao); color: var(--cor-marca-forte);
+  font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+[data-theme="dark"] .en-cron { color: var(--cor-texto); }
+.en-cron.rodando { background: var(--cor-negativo); border-color: var(--cor-negativo); color: #fff; }
+.en-add { display: flex; gap: var(--espaco-2); align-items: center; }
+.en-add input { flex: 1; min-width: 160px; }
+.en-dica { font-size: 12.5px; color: var(--cor-texto-suave); margin: 0; }

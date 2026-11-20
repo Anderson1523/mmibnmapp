@@ -54,9 +54,12 @@ Serve de modelo para todas as outras.
   passaram a ter a classe `tela-react`, que impede os "enfeites" do `extras.js`
   (checkboxes de seleção, barra de áudio) de decorarem o DOM do React.
 
-## Etapa 3 — Ensaios ⏳
-- **Arquivos:** `ensaio.js` (isolado; guarda os dados em config, sem tabela própria)
-- **O que entrega:** lista de ensaios com as músicas de cada um.
+## Etapa 3 — Ensaios ✅
+- **Arquivos:** `ensaio.js` (removido)
+- **O que entregou:** lista de ensaios; no detalhe, presença dos membros e
+  músicas com cronômetro por música (o tempo soma e fica salvo). Guarda tudo
+  na configuração `ensaios` (sem tabela nem tempo real).
+- **Novidade:** a ponte expõe `abrirFerramentas()` (metrônomo / afinador).
 
 ## Etapa 4 — Músicas cantadas (histórico) ⏳
 - **Arquivos:** `cantadas.js` (+ remendo em `extras.js`: tela de estatísticas)

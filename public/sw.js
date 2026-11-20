@@ -13,7 +13,6 @@ const CORE = [
   './legado/escala.js',
   './legado/membros.js',
   './legado/cantadas.js',
-  './legado/ensaio.js',
   './legado/temp-acervo.js',
   './legado/avisos.js',
   './legado/central.js',

@@ -7,7 +7,9 @@
 import { iniciarModuloFinanceiro } from './modulos/financeiro';
 import { iniciarModuloInventario } from './modulos/inventario';
 import { iniciarModuloAcademia } from './modulos/academia';
+import { iniciarModuloEnsaios } from './modulos/ensaios';
 
 iniciarModuloFinanceiro();
 iniciarModuloInventario();
 iniciarModuloAcademia();
+iniciarModuloEnsaios();
