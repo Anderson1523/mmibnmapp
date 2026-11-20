@@ -34,7 +34,14 @@ interface FuncoesDoAppAntigo {
   ehPrincipal?: () => boolean;
   modoUsuario?: () => boolean;
   go?: (pagina: string, argumento?: string) => void;
+  ehAdmin?: () => boolean;
   reduzImagem?: (arquivo: Blob, lado: number, qualidade: number) => Promise<Blob>;
+  __drive?: {
+    ok: () => boolean;
+    conectado: () => boolean;
+    conectar: () => Promise<boolean>;
+    sobe: (arquivo: Blob, nome: string, pastaNoDrive: string, aoProgredir?: (fracao: number) => void) => Promise<string>;
+  };
   anexoCompleto?: (
     caminho: string,
     arquivo: File,
@@ -80,6 +87,15 @@ export function listarUsuarios(): UsuarioDoApp[] {
 export function podeCuidarDoSetor(setor: string): boolean {
   try {
     return !!appAntigo().podeSetor?.(setor);
+  } catch {
+    return false;
+  }
+}
+
+/** O usuário atual é ADM (acesso total)? */
+export function ehAdministrador(): boolean {
+  try {
+    return !!appAntigo().ehAdmin?.();
   } catch {
     return false;
   }
@@ -187,6 +203,44 @@ export function registrarJanelaAberta(fechar: () => void): () => void {
 /** O navegador já transforma o Esc em "voltar" (CloseWatcher)? */
 export function navegadorTrataEscComoVoltar(): boolean {
   return voltarJaIntegrado && 'CloseWatcher' in window;
+}
+
+/* ------------------------------ Google Drive ----------------------------- */
+
+/** O Google Drive do ADM está disponível neste aparelho (tem Client ID)? */
+export function driveDisponivel(): boolean {
+  try {
+    return !!appAntigo().__drive?.ok();
+  } catch {
+    return false;
+  }
+}
+
+/** O aparelho já está conectado ao Google Drive? */
+export function driveConectado(): boolean {
+  try {
+    return !!appAntigo().__drive?.conectado();
+  } catch {
+    return false;
+  }
+}
+
+/** Abre a janela do Google para conectar o Drive. */
+export function conectarDrive(): Promise<boolean> {
+  const drive = appAntigo().__drive;
+  return drive ? drive.conectar() : Promise.resolve(false);
+}
+
+/** Envia um arquivo para uma pasta do Google Drive; devolve o id do arquivo. */
+export function enviarAoDrive(
+  arquivo: Blob,
+  nome: string,
+  pastaNoDrive: string,
+  aoProgredir?: (fracao: number) => void,
+): Promise<string> {
+  const drive = appAntigo().__drive;
+  if (!drive) return Promise.reject(new Error('Google Drive indisponível neste aparelho.'));
+  return drive.sobe(arquivo, nome, pastaNoDrive, aoProgredir);
 }
 
 /* -------------------------------- Rotas --------------------------------- */

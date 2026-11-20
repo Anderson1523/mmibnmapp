@@ -35,29 +35,34 @@ Serve de modelo para todas as outras.
   serviços pela ponte. A eliminação fica para a **Etapa 11** (casca do app),
   quando a tela `admin` também virar React.
 
-## Etapa 2 — Escala ⏳
-- **Arquivos:** `escala.js` (+ remendo em `extras.js`: card "escala inteligente")
-- **Por que agora:** tela de lista/tabela, isolada. Base para a etapa 3.
-- **O que entrega:** escala do ministério (quem serve em cada culto).
+> **Reordenação (feita durante a migração):** ao ler o código vimos que
+> `escala.js`, `membros.js`, `avisos.js` e `central.js` **não são telas
+> isoladas** — eles substituem funções que o app inteiro usa (a "semana
+> vigente" da escala; login, menu e cadastro em membros; notificações e
+> presença em avisos). Migrá-los puxa junto pedaços do `index.html` e o
+> modelo de dados do Culto. Por isso foram adiados para perto da casca
+> (Etapas 9–11). As telas **realmente isoladas** (definem só a própria rota)
+> vêm primeiro: Academia, Ensaios, Músicas cantadas.
 
-## Etapa 3 — Membros ⏳
-- **Arquivos:** `membros.js`
-- **Depende de:** nada, mas conversa com Escala e com os papéis (etapa 1).
-- **O que entrega:** lista e cadastro de membros, com o "modo usuário".
+## Etapa 2 — Academia de Música ✅
+- **Arquivos:** `academia.js` (removido)
+- **O que entregou:** seções de estudo (vídeos, PDFs, áudios, links); o ADM
+  adiciona/edita/reordena, envia arquivos ao Google Drive e importa vários de
+  uma vez. Tabela `materiais`.
+- **Novidade reaproveitável:** a ponte ganhou acesso ao Google Drive e ao
+  `ehAdmin`; a sessão compartilhada ganhou `ehAdministrador()`. As telas React
+  passaram a ter a classe `tela-react`, que impede os "enfeites" do `extras.js`
+  (checkboxes de seleção, barra de áudio) de decorarem o DOM do React.
 
-## Etapa 4 — Avisos e Central de notificações ⏳
-- **Arquivos:** `avisos.js`, `central.js`
-- **O que entrega:** mural de avisos + envio de notificações para grupos
-  (vocal, instrumentistas, escalados da semana...).
-- **Observação:** só a tela. O envio real (Web Push / Telegram) continua no
-  `push.js`/`telegram.js` até a etapa 10.
+## Etapa 3 — Ensaios ⏳
+- **Arquivos:** `ensaio.js` (isolado; guarda os dados em config, sem tabela própria)
+- **O que entrega:** lista de ensaios com as músicas de cada um.
 
-## Etapa 5 — Ensaios, Academia e Estatísticas ⏳
-- **Arquivos:** `ensaio.js`, `academia.js`, `cantadas.js`
-  (+ remendos em `extras.js`: tela de estatísticas)
-- **O que entrega:** três telas pequenas de lista/relatório.
-- **Por que juntas:** parecidas e sem dependências entre si; fecham o grupo
-  das telas "simples".
+## Etapa 4 — Músicas cantadas (histórico) ⏳
+- **Arquivos:** `cantadas.js` (+ remendo em `extras.js`: tela de estatísticas)
+- **O que entrega:** histórico do que já foi cantado e as estatísticas.
+- **Atenção:** usa um atalho da escala (`__escLinhaPorData`); conferir se
+  depende da Etapa 9 (Escala) para a parte de datas.
 
 ---
 

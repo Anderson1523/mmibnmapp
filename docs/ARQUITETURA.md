@@ -168,9 +168,9 @@ são lançadas como erro e a tela mostra `Erro: ...`.
 | Papéis de setor / Drive | `setores-e-drive.js` | ⏳ Infraestrutura (permissões, Drive, Painel de ADMs); sai na Etapa 11 |
 | Escala | `escala.js` | ⏳ |
 | Membros | `membros.js` | ⏳ |
+| Academia | `academia.js` | ✅ Migrada (seções, Drive, importação) |
 | Avisos / Central | `avisos.js`, `central.js` | ⏳ |
 | Ensaios | `ensaio.js` | ⏳ |
-| Academia | `academia.js` | ⏳ |
 | Músicas cantadas | `cantadas.js` | ⏳ |
 | Cantor Cristão / Harpa / HCC | `cantor.js`, `harpa.js`, `hinos.js`, `harpa_data.js` | ⏳ |
 | Culto / Setlist | `culto.js` | ⏳ |

@@ -9,5 +9,7 @@ import type { UsuarioDoApp } from '../dominio/usuario';
 export interface SessaoDoUsuario {
   usuarioAtual(): UsuarioDoApp | null;
   podeCuidarDoSetor(setor: string): boolean;
+  /** É ADM com acesso total (não apenas de um setor)? */
+  ehAdministrador(): boolean;
   listarUsuarios(): UsuarioDoApp[];
 }

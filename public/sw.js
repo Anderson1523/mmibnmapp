@@ -8,7 +8,6 @@ const CORE = [
   './legado/cantor.js',
   './legado/harpa.js',
   './legado/harpa_data.js',
-  './legado/academia.js',
   './legado/melhorias.js',
   './legado/culto.js',
   './legado/escala.js',

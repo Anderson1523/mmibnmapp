@@ -70,7 +70,7 @@ document.addEventListener('visibilitychange',async()=>{ if(MC && document.visibi
 
 /* ======================= 2) ÁUDIO DE ENSAIO ======================= */
 function barraAudio(a){
-  if(a.dataset.ens || a.closest('.vz-novo,#modalBox')) return; a.dataset.ens='1';
+  if(a.dataset.ens || a.closest('.vz-novo,#modalBox,.tela-react')) return; a.dataset.ens='1';
   const id='ens'+Math.random().toString(36).slice(2,7); a.dataset.ensid=id;
   a.insertAdjacentHTML('afterend','<div class="ens-bar" id="'+id+'"><span>Velocidade</span>'+[0.5,0.75,1,1.25].map(v=>'<button data-v="'+v+'" class="'+(v===1?'on':'')+'">'+String(v).replace('.',',')+'x</button>').join('')+
     '<span class="sp"></span><button data-ab="a">A</button><button data-ab="b">B</button><button data-ab="x" title="Desligar repetição">⟲</button></div>');
@@ -1116,7 +1116,7 @@ function marcaListas(){
     if(!lm.previousElementSibling || !lm.previousElementSibling.classList.contains('bk-bar')) lm.insertAdjacentHTML('beforebegin','<label class="bk-bar"><input type="checkbox" onchange="bkTudo(this)"> TUDO</label>');
   }
   /* outras listas: linhas que têm botão de excluir (🗑) */
-  const bts=[...document.querySelectorAll('#content button')].filter(b=>ehBotaoExcluir(b) && !b.closest('.cc-tools,.modal,#modalBox,.mm-acoes,.am-box'));
+  const bts=[...document.querySelectorAll('#content button')].filter(b=>ehBotaoExcluir(b) && !b.closest('.cc-tools,.modal,#modalBox,.mm-acoes,.am-box,.tela-react'));
   const conts=new Map();
   bts.forEach(b=>{ let el=b; while(el && el.parentElement && el.parentElement.id!=='content'){ const p=el.parentElement; const filhos=[...p.children].filter(ch=>[...ch.querySelectorAll('button')].some(ehBotaoExcluir)); if(filhos.length>=2){ conts.set(p,filhos); break; } el=p; } });
   conts.forEach((filhos,p)=>{ if(p.id==='listaMusicas') return;

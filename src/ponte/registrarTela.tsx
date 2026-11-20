@@ -71,7 +71,9 @@ export function registrarTela(
       );
       telaMontada = { raiz, caixa };
     });
-    return `<div id="${idDaCaixa}"></div>`;
+    // A classe "tela-react" marca a subárvore React para que os "enfeites"
+    // do app antigo (extras.js) não a decorem (checkboxes de seleção, etc.).
+    return `<div id="${idDaCaixa}" class="tela-react"></div>`;
   };
 
   reabrirSeJaEstavaNaPagina(nomeDaPagina);

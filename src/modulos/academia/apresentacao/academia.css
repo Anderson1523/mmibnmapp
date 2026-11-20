@@ -1,0 +1,79 @@
+/* ================================================================
+   TELA DA ACADEMIA DE MÚSICA
+   Visão geral (cartões de seção) → seção (lista de materiais).
+   Cores e componentes base vêm de compartilhado/apresentacao/estilos/tema.css.
+================================================================ */
+.ac-tela { display: grid; gap: var(--espaco-4); color: var(--cor-texto); }
+.ac-titulo { margin: 0; font-size: 22px; font-weight: 800; color: var(--cor-marca-forte); }
+[data-theme="dark"] .ac-titulo { color: var(--cor-texto); }
+.ac-intro { font-size: 13px; color: var(--cor-texto-suave); margin: 0; line-height: 1.5; }
+.ac-intro b { color: var(--cor-marca); }
+
+/* ---------------------------- Visão geral ---------------------------- */
+.ac-grupo { font-size: 11px; font-weight: 800; color: var(--cor-texto-suave); letter-spacing: 1px; text-transform: uppercase; margin: var(--espaco-2) 2px 0; }
+.ac-grade { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2); }
+.ac-cartao {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--espaco-4) var(--espaco-3);
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-left: 3px solid var(--cor-marca);
+  border-radius: var(--raio);
+  cursor: pointer;
+  text-align: center;
+  font: inherit;
+  color: inherit;
+}
+.ac-cartao:focus-visible { outline: none; box-shadow: var(--foco); }
+.ac-cartao__ic { font-size: 26px; }
+.ac-cartao__nm { font-weight: 800; color: var(--cor-texto); font-size: 13.5px; line-height: 1.25; }
+.ac-cartao__ct { font-size: 11.5px; color: var(--cor-texto-suave); }
+
+/* ---------------------------- Seção ---------------------------- */
+.ac-secao-topo { display: grid; gap: var(--espaco-2); }
+.ac-secao-titulo { margin: 0; font-size: 20px; font-weight: 800; color: var(--cor-marca-forte); display: flex; align-items: center; gap: 8px; }
+[data-theme="dark"] .ac-secao-titulo { color: var(--cor-texto); }
+.ac-adm { display: flex; gap: var(--espaco-2); flex-wrap: wrap; }
+.ac-imp-progresso { display: grid; gap: 4px; }
+.ac-imp-linha { font-size: 12.5px; background: var(--cor-superficie); border-radius: 8px; padding: 6px 10px; }
+
+.ac-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-2); }
+.ac-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-left: 3px solid var(--cor-marca);
+  border-radius: var(--raio);
+  padding: var(--espaco-3);
+}
+.ac-item__ic { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; color: #fff; }
+.ac-item__corpo { flex: 1; min-width: 0; }
+.ac-item__t { font-weight: 700; color: var(--cor-texto); font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.ac-item__d { font-size: 12.5px; color: var(--cor-texto-suave); margin-top: 3px; white-space: pre-line; }
+.ac-item__acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.ac-item__lado { display: grid; gap: 5px; flex: none; }
+.ac-preview { margin-top: 8px; }
+.ac-preview iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
+.ac-preview iframe.pdf { aspect-ratio: 3 / 4; background: var(--cor-superficie); }
+.ac-preview iframe.aud { aspect-ratio: auto; height: 110px; background: var(--cor-superficie); }
+.ac-preview audio, .ac-preview video { width: 100%; border-radius: 10px; }
+
+/* ---------------------------- Sheet de material ---------------------------- */
+.ac-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ac-chip {
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: var(--raio-pilula);
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.ac-chip[aria-pressed="true"] { background: var(--cor-marca); color: #fff; border-color: var(--cor-marca); }
+.ac-nota { font-size: 11.5px; color: var(--cor-texto-suave); line-height: 1.5; }

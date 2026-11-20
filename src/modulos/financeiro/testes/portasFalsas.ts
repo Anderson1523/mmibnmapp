@@ -49,6 +49,7 @@ export function criarPortasFalsas(opcoes: OpcoesDasPortasFalsas = {}): PortasDoF
     sessao: {
       usuarioAtual: () => usuario,
       podeCuidarDoSetor: (setor: string) => !!opcoes.podeCuidar && setor === 'financeiro',
+      ehAdministrador: () => !!opcoes.podeCuidar,
       listarUsuarios: () => (usuario ? [usuario] : []),
     },
     vigiar: vi.fn(() => () => {}),
