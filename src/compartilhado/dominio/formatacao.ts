@@ -29,6 +29,14 @@ export function formatarMesPorExtenso(mes: string): string {
   return data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 }
 
+/** "2026-11-20" → "20/11/2026" (ou o próprio texto, se não for data ISO). */
+export function formatarDataCompleta(data: string | null | undefined): string {
+  if (!data) return '';
+  const texto = String(data);
+  if (texto.length < 10) return texto;
+  return `${texto.slice(8, 10)}/${texto.slice(5, 7)}/${texto.slice(0, 4)}`;
+}
+
 /** Data e hora no jeito brasileiro: "20/11/2026, 14:30:00" */
 export function formatarDataHora(data: string | Date): string {
   return new Date(data).toLocaleString('pt-BR');

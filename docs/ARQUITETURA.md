@@ -164,8 +164,8 @@ são lançadas como erro e a tela mostra `Erro: ...`.
 | Área | Arquivo antigo | Situação |
 |---|---|---|
 | Financeiro | `financeiro.js` | ✅ Migrado (Clean Architecture + visual novo) |
-| Papéis de setor / Drive | `setores-e-drive.js` | ⏳ Restou do financeiro; usado por outros arquivos |
-| Inventário | `inventario.js` | ⏳ |
+| Inventário | `inventario.js` | ✅ Migrado (mesmo padrão do Financeiro) |
+| Papéis de setor / Drive | `setores-e-drive.js` | ⏳ Infraestrutura (permissões, Drive, Painel de ADMs); sai na Etapa 11 |
 | Escala | `escala.js` | ⏳ |
 | Membros | `membros.js` | ⏳ |
 | Avisos / Central | `avisos.js`, `central.js` | ⏳ |

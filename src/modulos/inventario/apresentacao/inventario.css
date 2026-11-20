@@ -1,0 +1,75 @@
+/* ================================================================
+   TELA DO INVENTÁRIO
+   Layout: coluna única. Cabeçalho → filtros → lista de equipamentos.
+   Cores e componentes base vêm de compartilhado/apresentacao/estilos/tema.css.
+================================================================ */
+.inv-tela { display: grid; gap: var(--espaco-4); color: var(--cor-texto); }
+
+/* ---------------------------- Cabeçalho ---------------------------- */
+.inv-cabecalho { display: flex; align-items: baseline; gap: var(--espaco-2); flex-wrap: wrap; }
+.inv-cabecalho__titulo { margin: 0; font-size: 22px; font-weight: 800; color: var(--cor-marca-forte); }
+[data-theme="dark"] .inv-cabecalho__titulo { color: var(--cor-texto); }
+.inv-cabecalho__contagem { font-size: 13px; font-weight: 650; color: var(--cor-texto-suave); }
+
+/* ---------------------------- Filtros ---------------------------- */
+.inv-filtros { display: grid; gap: var(--espaco-3); }
+.inv-filtros__menus { display: flex; gap: var(--espaco-2); flex-wrap: wrap; }
+.inv-filtros__menus select { flex: 1 1 140px; min-width: 0; }
+.inv-acoes { display: flex; gap: var(--espaco-2); flex-wrap: wrap; }
+
+/* ---------------------------- Lista ---------------------------- */
+.inv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-2); }
+.inv-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-cartao);
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.inv-item:focus-visible { outline: none; box-shadow: var(--foco); }
+.inv-item__foto { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--cor-superficie); display: grid; place-items: center; color: var(--cor-texto-suave); }
+.inv-item__texto { display: grid; gap: 3px; min-width: 0; }
+.inv-item__nome { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.inv-item__sub { font-size: 12.5px; color: var(--cor-texto-suave); overflow-wrap: anywhere; }
+.inv-item__lado { display: grid; justify-items: end; gap: 6px; }
+.inv-item__qtd { font-size: 12.5px; color: var(--cor-texto-suave); font-variant-numeric: tabular-nums; }
+
+.inv-selo-estado {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------------------------- Detalhe ---------------------------- */
+.inv-detalhe { display: grid; gap: var(--espaco-3); }
+.inv-detalhe__foto { width: 100%; max-height: 38vh; object-fit: contain; border-radius: var(--raio); background: var(--cor-superficie); }
+.inv-detalhe__semfoto { display: grid; place-items: center; height: 120px; border-radius: var(--raio); background: var(--cor-superficie); color: var(--cor-texto-suave); }
+.inv-linhas { display: grid; gap: 0; }
+.inv-linha { display: flex; justify-content: space-between; gap: var(--espaco-3); padding: 8px 0; border-top: 1px solid var(--cor-borda); font-size: 13.5px; }
+.inv-linha:first-child { border-top: 0; }
+.inv-linha__rotulo { color: var(--cor-texto-suave); }
+.inv-linha__valor { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------------------------- Histórico ---------------------------- */
+.inv-log { list-style: none; margin: 0; padding: 0; display: grid; }
+.inv-log__item { display: grid; gap: 2px; padding: var(--espaco-2) 0; border-top: 1px solid var(--cor-borda); font-size: 13px; }
+.inv-log__item:first-child { border-top: 0; }
+.inv-log__quando { font-size: 11.5px; color: var(--cor-texto-suave); }
+
+/* ---------------------------- Formulário ---------------------------- */
+.inv-form { display: grid; gap: var(--espaco-3); }
+.inv-form__dupla { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2); }
+@media (max-width: 380px) { .inv-form__dupla { grid-template-columns: 1fr; } }
+.inv-entrada-nova { border-color: var(--cor-marca) !important; }

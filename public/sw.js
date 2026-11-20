@@ -29,7 +29,6 @@ const CORE = [
   './legado/seguranca.js',
   './legado/sync.js',
   './legado/setores-e-drive.js',
-  './legado/inventario.js',
   './legado/papeis.js',
   './icon-192.png',
   './icon-512.png',

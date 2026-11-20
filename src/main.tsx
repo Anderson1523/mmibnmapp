@@ -5,5 +5,7 @@
  * Cada módulo migrado é "ligado" aqui, um por linha.
  */
 import { iniciarModuloFinanceiro } from './modulos/financeiro';
+import { iniciarModuloInventario } from './modulos/inventario';
 
 iniciarModuloFinanceiro();
+iniciarModuloInventario();

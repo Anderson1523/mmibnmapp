@@ -23,15 +23,17 @@ Serve de modelo para todas as outras.
 
 ---
 
-## Etapa 1 — Inventário + Papéis de setor ⏳
-- **Arquivos:** `inventario.js`, `papeis.js`, `setores-e-drive.js`
-- **Por que agora:** o Inventário usa as mesmas peças do Financeiro
-  (`podeSetor`, envio de foto com cópia no Drive). Migrar os papéis de setor
-  junto **elimina o `setores-e-drive.js`**, que sobrou da etapa 0.
-- **O que entrega:** tela de equipamentos + o Painel de ADMs (promover ADM,
-  liberar setores) em React.
-- **Pronto quando:** `setores-e-drive.js` e `papeis.js` saírem do `index.html`
-  e do `sw.js`.
+## Etapa 1 — Inventário ✅
+- **Arquivos:** `inventario.js` (removido)
+- **O que entregou:** tela de equipamentos em React (lista, busca e filtros,
+  cadastro/edição com categorias em cascata e "OUTROS", detalhe, histórico,
+  foto com cópia no Drive), seguindo o mesmo padrão do Financeiro.
+- **Correção de escopo:** o `setores-e-drive.js` e o `papeis.js` **não** foram
+  eliminados aqui. Eles não são só o Inventário: contêm o sistema de permissões
+  (`podeSetor`), a sincronização com o Drive e o Painel de ADMs, que as telas
+  ainda-antigas e a tela `admin` usam. O Inventário React reaproveita esses
+  serviços pela ponte. A eliminação fica para a **Etapa 11** (casca do app),
+  quando a tela `admin` também virar React.
 
 ## Etapa 2 — Escala ⏳
 - **Arquivos:** `escala.js` (+ remendo em `extras.js`: card "escala inteligente")

@@ -19,6 +19,9 @@ const DESENHOS = {
   copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z',
   documento: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',
+  lupa: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3',
+  pacote: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+  historico: 'M3 3v6h6M3.5 9a9 9 0 1 0 2.3-3.3L3 9M12 7v5l4 2',
 } as const;
 
 export type NomeDoIcone = keyof typeof DESENHOS;
