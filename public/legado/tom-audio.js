@@ -22,7 +22,7 @@ let _worker = null, _reqId = 0;
 const _pending = {};
 function getWorker(){
   if (_worker) return _worker;
-  _worker = new Worker('tom-worker.js');
+  _worker = new Worker('legado/tom-worker.js');
   _worker.onmessage = function(ev){
     const d = ev.data || {};
     const p = _pending[d.id]; if (!p) return; delete _pending[d.id];

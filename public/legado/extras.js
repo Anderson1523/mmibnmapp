@@ -250,7 +250,7 @@ function recibo(d){
 /* ======================= 7) SEM INTERNET ======================= */
 window.prepararOffline=async function(){
   toast('Preparando… mantenha o app aberto.');
-  const arqs=['./','index.html','hinos.js','harpa_data.js'];
+  const arqs=['./','index.html','legado/hinos.js','legado/harpa_data.js'];
   try{ const P=(APP_CFG&&(APP_CFG.setlist||{}).itens)||[]; P.forEach(id=>{ if(String(id).indexOf('hr:')===0) arqs.push('partituras_harpa/h'+String(id).slice(3).padStart(3,'0')+'.jpg'); }); }catch(_){}
   let ok=0; for(const a of arqs){ try{ const r=await fetch(a,{cache:'reload'}); if(r.ok) ok++; }catch(_){} }
   toast('✅ Pronto: músicas, cifras, hinos e letras do culto ficam disponíveis sem internet. (Áudios do Drive precisam de internet.)');

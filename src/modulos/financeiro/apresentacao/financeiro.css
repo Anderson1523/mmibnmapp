@@ -1,0 +1,145 @@
+/* ================================================================
+   TELA DO FINANCEIRO
+   Layout: coluna única. Cabeçalho → resumo do saldo (o mais
+   importante) → ações → abas → lista → gráfico → configuração.
+   Cores e componentes base vêm de compartilhado/apresentacao/estilos/tema.css.
+================================================================ */
+.fin-tela {
+  display: grid;
+  gap: var(--espaco-4);
+  color: var(--cor-texto);
+}
+
+/* ---------------------------- Cabeçalho ---------------------------- */
+.fin-cabecalho {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  flex-wrap: wrap;
+}
+.fin-cabecalho__titulo { margin: 0; font-size: 22px; font-weight: 800; color: var(--cor-marca-forte); line-height: 1.15; }
+[data-theme="dark"] .fin-cabecalho__titulo { color: var(--cor-texto); }
+.fin-cabecalho__subtitulo { margin: 2px 0 0; font-size: 13px; color: var(--cor-texto-suave); }
+.fin-mes {
+  min-height: 40px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cartao) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238fa79c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  appearance: none;
+  cursor: pointer;
+}
+.fin-mes:focus-visible { outline: none; box-shadow: var(--foco); }
+
+/* ---------------------------- Resumo do saldo ---------------------------- */
+.fin-resumo {
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-4);
+  border-radius: var(--raio-grande);
+  background: linear-gradient(150deg, var(--cor-marca-forte), var(--cor-marca));
+  color: #fff;
+  box-shadow: var(--sombra-cartao);
+}
+.fin-resumo__rotulo { margin: 0; font-size: 13px; font-weight: 600; opacity: .85; }
+.fin-resumo__saldo { margin: 2px 0 0; font-size: 36px; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fin-resumo__negativo { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: var(--raio-pilula); background: rgba(255, 255, 255, .18); font-size: 12px; font-weight: 700; }
+.fin-resumo__colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--espaco-2); }
+.fin-resumo__bloco { display: grid; gap: 2px; padding: var(--espaco-3); border-radius: var(--raio); background: rgba(255, 255, 255, .12); }
+.fin-resumo__bloco-rotulo { display: flex; align-items: center; gap: 6px; font-size: 12.5px; opacity: .9; }
+.fin-resumo__bloco-valor { font-size: 17px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.fin-resumo__rodape { display: flex; justify-content: space-between; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; font-size: 12.5px; opacity: .9; }
+.fin-resumo__rodape b { font-variant-numeric: tabular-nums; }
+.fin-ao-vivo { display: inline-flex; align-items: center; gap: 6px; }
+.fin-ao-vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor-destaque); box-shadow: 0 0 0 3px rgba(241, 196, 15, .3); }
+
+/* ---------------------------- Ações ---------------------------- */
+.fin-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2); }
+.fin-acoes > :first-child { grid-column: 1 / -1; }
+
+/* ---------------------------- Lista ---------------------------- */
+.fin-lista__cabecalho { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espaco-2); margin-bottom: var(--espaco-2); }
+.fin-lista__titulo { margin: 0; font-size: 15px; font-weight: 750; }
+.fin-lista__contagem { font-size: 12.5px; color: var(--cor-texto-suave); }
+.fin-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.fin-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+.fin-item:first-child { border-top: 0; }
+.fin-item__icone { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; }
+.fin-item__icone--entrada { background: var(--cor-positivo-fundo); color: var(--cor-positivo); }
+.fin-item__icone--saida { background: var(--cor-negativo-fundo); color: var(--cor-negativo); }
+.fin-item__icone--doacao { background: var(--cor-pendente-fundo); color: var(--cor-pendente); }
+.fin-item__texto { display: grid; gap: 3px; min-width: 0; }
+.fin-item__titulo { font-size: 14.5px; font-weight: 650; overflow-wrap: anywhere; }
+.fin-item__detalhe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--cor-texto-suave); }
+.fin-item__lado { display: grid; justify-items: end; gap: 6px; }
+.fin-item__valor { font-size: 15px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fin-item__valor--entrada { color: var(--cor-positivo); }
+.fin-item__valor--saida { color: var(--cor-negativo); }
+.fin-item__acoes { display: flex; gap: 6px; }
+
+/* ---------------------------- Gráfico ---------------------------- */
+.fin-grafico { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--espaco-2); height: 150px; align-items: end; }
+.fin-grafico__mes { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; justify-items: center; }
+.fin-grafico__barras { display: flex; align-items: flex-end; justify-content: center; gap: 3px; width: 100%; height: 100%; }
+.fin-grafico__barra { display: block; width: 40%; max-width: 18px; min-height: 2px; border-radius: 5px 5px 2px 2px; }
+.fin-grafico__barra--entrada { background: var(--cor-positivo); }
+.fin-grafico__barra--saida { background: var(--cor-negativo); }
+.fin-grafico__rotulo { font-size: 11.5px; color: var(--cor-texto-suave); text-transform: capitalize; }
+.fin-grafico__mes--atual .fin-grafico__rotulo { color: var(--cor-texto); font-weight: 750; }
+.fin-legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-4); margin-top: var(--espaco-3); font-size: 12.5px; color: var(--cor-texto-suave); }
+.fin-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.fin-legenda i { width: 10px; height: 10px; border-radius: 3px; }
+.fin-legenda b { color: var(--cor-texto); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------- Configuração ---------------------------- */
+.fin-config > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  list-style: none;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.fin-config > summary::-webkit-details-marker { display: none; }
+.fin-config > summary::after { content: "Abrir"; margin-left: auto; font-size: 13px; font-weight: 650; color: var(--cor-marca); }
+.fin-config[open] > summary::after { content: "Fechar"; }
+.fin-config[open] > summary { margin-bottom: var(--espaco-3); }
+.fin-config__secao { display: grid; gap: var(--espaco-3); padding-top: var(--espaco-4); margin-top: var(--espaco-4); border-top: 1px solid var(--cor-borda); }
+.fin-config__qr { width: 140px; border-radius: var(--raio); border: 1px solid var(--cor-borda); background: #fff; }
+.fin-confirmado { display: inline-flex; align-items: center; gap: 6px; color: var(--cor-positivo); font-size: 13px; font-weight: 700; }
+
+/* ---------------------------- Doar ---------------------------- */
+.fin-pix { display: grid; justify-items: center; gap: var(--espaco-2); text-align: center; }
+.fin-pix img { width: 200px; max-width: 75%; border-radius: var(--raio); border: 1px solid var(--cor-borda); background: #fff; }
+.fin-pix__codigo {
+  width: 100%;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+  text-align: left;
+  word-break: break-all;
+  user-select: all;
+}
+
+/* ---------------------------- Comprovante e recibo ---------------------------- */
+.fin-comprovante { text-align: center; }
+.fin-comprovante img { max-width: 100%; max-height: 62vh; border-radius: var(--raio); }
+.fin-comprovante iframe { width: 100%; height: 60vh; border: 0; border-radius: var(--raio); background: var(--cor-superficie); }
+.fin-recibo { margin: 0; padding: var(--espaco-3); border-radius: var(--raio); background: var(--cor-superficie); font: inherit; font-size: 14px; white-space: pre-wrap; }
+.fin-aviso { padding: var(--espaco-3); border-radius: var(--raio); background: var(--cor-pendente-fundo); color: var(--cor-pendente); font-size: 13px; }

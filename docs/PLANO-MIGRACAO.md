@@ -1,0 +1,121 @@
+# Plano de migração — tela por tela
+
+Ordem sugerida para migrar o app de JavaScript antigo (`public/legado/`) para
+React + TypeScript (`src/modulos/`). Cada etapa é independente e deixa o app
+funcionando. Siga a de cima para baixo: as primeiras são as mais fáceis e
+preparam o caminho para as últimas.
+
+Para **como** migrar uma tela, veja `ARQUITETURA.md`, seção 7.
+Regra geral de cada etapa:
+1. Criar o módulo em `src/modulos/<nome>/` copiando a estrutura do Financeiro.
+2. Ligar no `src/main.tsx`.
+3. Apagar do arquivo antigo só o que foi migrado (e o remendo em `extras.js`/`melhorias.js`).
+4. `npm run checar && npm test && npm run build` e testar no celular.
+5. Subir a versão (`APP_V` no `index.html` e `CACHE` no `public/sw.js`).
+
+Legenda: ✅ feito · ⏳ a fazer
+
+---
+
+## Etapa 0 — Financeiro ✅
+Base do padrão (Clean Architecture, tema, componentes compartilhados).
+Serve de modelo para todas as outras.
+
+---
+
+## Etapa 1 — Inventário + Papéis de setor ⏳
+- **Arquivos:** `inventario.js`, `papeis.js`, `setores-e-drive.js`
+- **Por que agora:** o Inventário usa as mesmas peças do Financeiro
+  (`podeSetor`, envio de foto com cópia no Drive). Migrar os papéis de setor
+  junto **elimina o `setores-e-drive.js`**, que sobrou da etapa 0.
+- **O que entrega:** tela de equipamentos + o Painel de ADMs (promover ADM,
+  liberar setores) em React.
+- **Pronto quando:** `setores-e-drive.js` e `papeis.js` saírem do `index.html`
+  e do `sw.js`.
+
+## Etapa 2 — Escala ⏳
+- **Arquivos:** `escala.js` (+ remendo em `extras.js`: card "escala inteligente")
+- **Por que agora:** tela de lista/tabela, isolada. Base para a etapa 3.
+- **O que entrega:** escala do ministério (quem serve em cada culto).
+
+## Etapa 3 — Membros ⏳
+- **Arquivos:** `membros.js`
+- **Depende de:** nada, mas conversa com Escala e com os papéis (etapa 1).
+- **O que entrega:** lista e cadastro de membros, com o "modo usuário".
+
+## Etapa 4 — Avisos e Central de notificações ⏳
+- **Arquivos:** `avisos.js`, `central.js`
+- **O que entrega:** mural de avisos + envio de notificações para grupos
+  (vocal, instrumentistas, escalados da semana...).
+- **Observação:** só a tela. O envio real (Web Push / Telegram) continua no
+  `push.js`/`telegram.js` até a etapa 10.
+
+## Etapa 5 — Ensaios, Academia e Estatísticas ⏳
+- **Arquivos:** `ensaio.js`, `academia.js`, `cantadas.js`
+  (+ remendos em `extras.js`: tela de estatísticas)
+- **O que entrega:** três telas pequenas de lista/relatório.
+- **Por que juntas:** parecidas e sem dependências entre si; fecham o grupo
+  das telas "simples".
+
+---
+
+## Etapa 6 — Cifra, tom e áudio (a base dos hinários) ⏳
+- **Arquivos:** `cifras.js`, `tom-audio.js`, `tom-worker.js`, `dsp_core.js`, `vozes.js`
+- **Por que antes dos hinários:** Cantor, Harpa e o editor de música usam
+  tudo isto (transpor tom, tocar a nota, mostrar a cifra). Migrar a base uma
+  vez evita repetir nas etapas 7 e 8.
+- **Cuidado:** é a parte mais técnica (processamento de som). Testar bastante
+  o tom e o áudio antes de seguir.
+
+## Etapa 7 — Cantor Cristão ⏳
+- **Arquivos:** `cantor.js`, `partitura-pdf.js` (+ parte do `extras.js`: letra dos hinos)
+- **Depende de:** etapa 6.
+- **O que entrega:** hinário do Cantor Cristão (busca, cifra, letra, áudio, partitura).
+- **Observação:** `hinos.js` e `harpa_data.js` são **dados** (as letras), não
+  viram código — continuam como estão.
+
+## Etapa 8 — Harpa Cristã e HCC ⏳
+- **Arquivos:** `harpa.js` (+ parte do `extras.js`: HCC, partituras da Harpa)
+- **Depende de:** etapas 6 e 7 (reaproveita quase tudo do Cantor).
+- **O que entrega:** Harpa e HCC com a mesma paridade (cifra, letra, áudio, partitura).
+
+---
+
+## Etapa 9 — Culto / Setlist ⏳
+- **Arquivos:** `culto.js` (1388 linhas — a maior)
+- **Depende de:** etapas 6–8 (o setlist usa músicas dos três hinários) e a
+  etapa 2 (escala).
+- **Por que quase no fim:** é o coração do app no domingo (Modo Culto, projetor,
+  sincronização em tempo real). Só migrar quando as peças que ele usa já
+  estiverem estáveis em React.
+
+## Etapa 10 — Infraestrutura ⏳
+- **Arquivos:** `push.js`, `telegram.js`, `sync.js`, `seguranca.js`, `ajustes.js`,
+  `cores.js`, `tour.js`, `temp-acervo.js`, `sw.js`
+- **O que entrega:** notificações, sincronização offline, segurança e ajustes
+  passam para `src/`. O service worker vira `vite-plugin-pwa` (acaba o controle
+  de versão de cache na mão).
+- **Observação:** pode ser adiantada em partes se algo travar antes.
+
+## Etapa 11 — Casca do app + React Router ⏳
+- **Arquivos:** os scripts embutidos no `index.html` (login, menu lateral,
+  perfil, Painel do ADM, botão voltar) e o que sobrar de `extras.js` / `melhorias.js`.
+- **O que entrega:** o app inteiro em React. Entra o **React Router** no lugar
+  do `go()` antigo; a pasta `src/ponte/` e toda a `public/legado/` são **apagadas**.
+- **Pronto quando:** `index.html` ficar só com o "esqueleto" (o `<div>` raiz e
+  o `<script>` do React), sem telas embutidas.
+
+---
+
+## Como medir o progresso
+Quanto código antigo ainda resta:
+```bash
+wc -l public/legado/*.js | tail -1
+```
+A cada etapa esse número cai. No fim, a pasta `public/legado/` deixa de existir.
+
+## Observação sobre `extras.js` e `melhorias.js`
+Eles não são telas: são "remendos" que ajustam outras telas depois de prontas.
+Não têm uma etapa própria — vão **encolhendo** a cada etapa, conforme o remendo
+de cada tela é incorporado à versão React dela. Quando a última tela migrar,
+eles somem sozinhos.

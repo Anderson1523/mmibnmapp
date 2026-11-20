@@ -1,0 +1,197 @@
+/**
+ * PONTE COM O APP ANTIGO
+ * ----------------------------------------------------------------
+ * Enquanto a migração não termina, o app antigo (public/legado/*.js e o
+ * index.html) continua cuidando do login, do menu e de várias telas.
+ *
+ * Este arquivo é o ÚNICO lugar do código novo que conversa com ele.
+ * Nenhum componente React deve usar `window.algumaCoisa` diretamente:
+ * sempre passe por uma função daqui. Assim, quando o app antigo sumir,
+ * só este arquivo precisa mudar.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { UsuarioDoApp } from '@/compartilhado/dominio/usuario';
+
+export type { UsuarioDoApp };
+
+
+/* ------------------------------------------------------------------
+ * Variáveis globais criadas pelo app antigo.
+ * `let`/`const` no topo de um <script> comum não viram window.xxx,
+ * mas continuam acessíveis pelo nome — por isso usamos `declare`.
+ * ------------------------------------------------------------------ */
+declare const sb: SupabaseClient | null;
+declare let APP_CFG: Record<string, unknown> | undefined;
+declare let DB: { usuarios?: UsuarioDoApp[] } | undefined;
+declare const ROTAS: Record<string, (argumento?: string) => string>;
+
+/** Funções que o app antigo pendura em `window`. */
+interface FuncoesDoAppAntigo {
+  usuarioAtual?: () => UsuarioDoApp | null;
+  toast?: (mensagem: string) => void;
+  salvarConfig?: (chave: string, valor: unknown) => Promise<unknown>;
+  podeSetor?: (setor: string) => boolean;
+  ehPrincipal?: () => boolean;
+  modoUsuario?: () => boolean;
+  go?: (pagina: string, argumento?: string) => void;
+  reduzImagem?: (arquivo: Blob, lado: number, qualidade: number) => Promise<Blob>;
+  anexoCompleto?: (
+    caminho: string,
+    arquivo: File,
+    nomeArquivo: string,
+    pastaNoDrive: string,
+  ) => Promise<{ url: string; drive: string }>;
+  __secAtual?: string;
+}
+
+function appAntigo(): FuncoesDoAppAntigo {
+  return window as unknown as FuncoesDoAppAntigo;
+}
+
+/* ---------------------------- Banco de dados ---------------------------- */
+
+/** O cliente do Supabase já logado, criado pelo app antigo. */
+export function obterClienteSupabase(): SupabaseClient {
+  if (typeof sb === 'undefined' || !sb) {
+    throw new Error('O Supabase ainda não foi iniciado pelo app.');
+  }
+  return sb;
+}
+
+/* ------------------------------- Usuário -------------------------------- */
+
+export function obterUsuarioAtual(): UsuarioDoApp | null {
+  try {
+    return appAntigo().usuarioAtual?.() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function listarUsuarios(): UsuarioDoApp[] {
+  try {
+    return (typeof DB !== 'undefined' && DB?.usuarios) || [];
+  } catch {
+    return [];
+  }
+}
+
+/** Pergunta ao sistema de permissões antigo se o usuário cuida de um setor. */
+export function podeCuidarDoSetor(setor: string): boolean {
+  try {
+    return !!appAntigo().podeSetor?.(setor);
+  } catch {
+    return false;
+  }
+}
+
+/* ---------------------------- Configurações ----------------------------- */
+
+export function lerConfiguracao<T>(chave: string): T | undefined {
+  try {
+    return (typeof APP_CFG !== 'undefined' ? APP_CFG?.[chave] : undefined) as T | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function salvarConfiguracao(chave: string, valor: unknown): Promise<void> {
+  const salvar = appAntigo().salvarConfig;
+  if (!salvar) throw new Error('Configurações indisponíveis no momento.');
+  await salvar(chave, valor);
+}
+
+/* ------------------------------ Interface ------------------------------- */
+
+/** Mostra a mensagem curta no rodapé da tela (o "toast"). */
+export function mostrarAviso(mensagem: string): void {
+  try {
+    appAntigo().toast?.(mensagem);
+  } catch {
+    /* sem toast disponível: ignora */
+  }
+}
+
+export function irParaPagina(pagina: string, argumento?: string): void {
+  appAntigo().go?.(pagina, argumento);
+}
+
+/** Avisa ao sistema de permissões antigo qual seção está aberta. */
+export function marcarSecaoAberta(secao: string): void {
+  appAntigo().__secAtual = secao;
+}
+
+/* ------------------------------- Arquivos ------------------------------- */
+
+export async function reduzirImagem(arquivo: Blob, lado = 1600, qualidade = 0.8): Promise<Blob> {
+  const reduzir = appAntigo().reduzImagem;
+  if (!reduzir) return arquivo;
+  try {
+    return await reduzir(arquivo, lado, qualidade);
+  } catch {
+    return arquivo;
+  }
+}
+
+/**
+ * Envia o arquivo para o app e, se o aparelho estiver conectado ao Google
+ * Drive do ADM, também copia para lá. Quem faz isso ainda é o código antigo.
+ */
+export async function enviarArquivoComCopiaNoDrive(
+  caminho: string,
+  arquivo: File,
+  nomeArquivo: string,
+  pastaNoDrive: string,
+): Promise<{ url: string; drive: string }> {
+  const enviar = appAntigo().anexoCompleto;
+  if (!enviar) throw new Error('Envio de arquivos indisponível no momento.');
+  return enviar(caminho, arquivo, nomeArquivo, pastaNoDrive);
+}
+
+/* --------------------------- Botão "voltar" ---------------------------- */
+
+/**
+ * O app antigo trata o "voltar" do celular (e a tecla Esc) com a função
+ * window.__voltar. Ela não conhece as janelas React; por isso, enquanto
+ * houver uma aberta, o "voltar" fecha a janela em vez de trocar de página.
+ */
+const janelasAbertas: Array<() => void> = [];
+let voltarJaIntegrado = false;
+
+function integrarComOVoltarDoApp(): void {
+  if (voltarJaIntegrado) return;
+  const janela = window as unknown as { __voltar?: () => boolean };
+  const voltarDoApp = janela.__voltar;
+  if (typeof voltarDoApp !== 'function') return;
+  voltarJaIntegrado = true;
+  janela.__voltar = function () {
+    const fecharJanela = janelasAbertas[janelasAbertas.length - 1];
+    if (fecharJanela) {
+      fecharJanela();
+      return true;
+    }
+    return voltarDoApp.apply(this);
+  };
+}
+
+/** Avisa que uma janela React abriu. Devolve a função para avisar que fechou. */
+export function registrarJanelaAberta(fechar: () => void): () => void {
+  integrarComOVoltarDoApp();
+  janelasAbertas.push(fechar);
+  return () => {
+    const posicao = janelasAbertas.lastIndexOf(fechar);
+    if (posicao >= 0) janelasAbertas.splice(posicao, 1);
+  };
+}
+
+/** O navegador já transforma o Esc em "voltar" (CloseWatcher)? */
+export function navegadorTrataEscComoVoltar(): boolean {
+  return voltarJaIntegrado && 'CloseWatcher' in window;
+}
+
+/* -------------------------------- Rotas --------------------------------- */
+
+/** A tabela de páginas do app antigo: nome da página → função que desenha. */
+export function obterTabelaDeRotas(): Record<string, (argumento?: string) => string> | null {
+  return typeof ROTAS !== 'undefined' ? ROTAS : null;
+}

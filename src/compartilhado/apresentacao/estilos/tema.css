@@ -1,0 +1,226 @@
+/* ================================================================
+   TEMA DO APP — cores, raios e espaços usados pelo código novo.
+   Parte das cores vem do app antigo (--verde-*, --dourado), então
+   tudo combina com o resto do app. O tema escuro é ligado pelo app
+   com <html data-theme="dark">.
+   Layout: telas em coluna única, cartões com respiro, resumo antes
+   dos detalhes.
+================================================================ */
+:root {
+  /* marca */
+  --cor-marca: var(--verde-med, #1f7a5a);
+  --cor-marca-forte: var(--verde-escuro, #0b3d2e);
+  --cor-destaque: var(--dourado, #f1c40f);
+  --cor-destaque-texto: #3a2f00;
+
+  /* superfícies e texto (neutros puxados para o verde da marca) */
+  --cor-cartao: #ffffff;
+  --cor-superficie: #f1f6f3;
+  --cor-borda: #dfe9e4;
+  --cor-texto: #0f2a20;
+  --cor-texto-suave: #5d776c;
+
+  /* significado (não é a cor da marca) */
+  --cor-positivo: #17784a;
+  --cor-positivo-fundo: #e2f3ea;
+  --cor-negativo: #b23838;
+  --cor-negativo-fundo: #fbe8e8;
+  --cor-pendente: #8f6200;
+  --cor-pendente-fundo: #fcf1d2;
+
+  /* forma */
+  --raio-grande: 18px;
+  --raio: 12px;
+  --raio-pilula: 999px;
+  --sombra-cartao: 0 1px 2px rgba(11, 61, 46, .06), 0 6px 18px rgba(11, 61, 46, .08);
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --foco: 0 0 0 3px rgba(241, 196, 15, .55);
+}
+
+[data-theme="dark"] {
+  --cor-cartao: #15271f;
+  --cor-superficie: #1b3329;
+  --cor-borda: #2a4639;
+  --cor-texto: #e5f2ec;
+  --cor-texto-suave: #9bb6aa;
+  --cor-positivo: #5fd19a;
+  --cor-positivo-fundo: #173a2a;
+  --cor-negativo: #f08a8a;
+  --cor-negativo-fundo: #3d1f1f;
+  --cor-pendente: #f0c35a;
+  --cor-pendente-fundo: #3a2f12;
+  --sombra-cartao: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .35);
+}
+
+/* ---------------------------- Cartão ---------------------------- */
+.ui-cartao {
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-cartao);
+  padding: var(--espaco-4);
+  min-width: 0;
+}
+.ui-cartao__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cor-texto);
+  margin: 0 0 var(--espaco-3);
+  text-wrap: balance;
+}
+
+/* ---------------------------- Botões ---------------------------- */
+.ui-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: 44px;
+  padding: 0 var(--espaco-4);
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .08s ease, filter .15s ease, background-color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-botao:active { transform: scale(.98); }
+.ui-botao:focus-visible { outline: none; box-shadow: var(--foco); }
+.ui-botao:disabled { opacity: .6; cursor: default; transform: none; }
+.ui-botao--principal { background: var(--cor-destaque); color: var(--cor-destaque-texto); }
+.ui-botao--marca { background: var(--cor-marca); color: #fff; }
+.ui-botao--secundario { background: var(--cor-superficie); color: var(--cor-texto); border-color: var(--cor-borda); }
+.ui-botao--perigo { background: var(--cor-negativo-fundo); color: var(--cor-negativo); }
+.ui-botao--largo { width: 100%; }
+.ui-botao:hover:not(:disabled) { filter: brightness(.97); }
+
+.ui-botao-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-cartao);
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  flex: none;
+}
+.ui-botao-icone:focus-visible { outline: none; box-shadow: var(--foco); }
+.ui-botao-icone--positivo { background: var(--cor-positivo-fundo); color: var(--cor-positivo); border-color: transparent; }
+.ui-botao-icone--negativo { background: var(--cor-negativo-fundo); color: var(--cor-negativo); border-color: transparent; }
+
+.ui-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--cor-marca);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ---------------------------- Selo (pílula) ---------------------------- */
+.ui-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ui-selo--positivo { background: var(--cor-positivo-fundo); color: var(--cor-positivo); }
+.ui-selo--negativo { background: var(--cor-negativo-fundo); color: var(--cor-negativo); }
+.ui-selo--pendente { background: var(--cor-pendente-fundo); color: var(--cor-pendente); }
+
+/* ---------------------------- Abas segmentadas ---------------------------- */
+.ui-segmentos {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  overflow-x: auto;
+}
+.ui-segmentos__opcao {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-segmentos__opcao[aria-selected="true"] { background: var(--cor-cartao); color: var(--cor-texto); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.ui-segmentos__opcao:focus-visible { outline: none; box-shadow: var(--foco); }
+.ui-segmentos__contador {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-pendente-fundo);
+  color: var(--cor-pendente);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------- Formulários ---------------------------- */
+.ui-formulario { display: grid; gap: var(--espaco-3); }
+.ui-campo { display: grid; gap: 6px; min-width: 0; }
+.ui-campo__rotulo { font-size: 13px; font-weight: 650; color: var(--cor-texto-suave); }
+.ui-campo__ajuda { font-size: 12.5px; color: var(--cor-texto-suave); line-height: 1.45; }
+.ui-entrada {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 15px;
+}
+.ui-entrada:focus { outline: none; border-color: var(--cor-marca); box-shadow: var(--foco); }
+.ui-entrada--grande { font-size: 22px; font-weight: 750; text-align: center; font-variant-numeric: tabular-nums; }
+.ui-arquivo { font-size: 13.5px; color: var(--cor-texto-suave); max-width: 100%; }
+
+/* ---------------------------- Janela (modal) ---------------------------- */
+.ui-janela { color: var(--cor-texto); background: var(--cor-cartao) !important; border-radius: var(--raio-grande) !important; }
+.ui-janela .ui-janela__titulo { display: flex; align-items: center; gap: var(--espaco-2); font-size: 17px; font-weight: 750; color: var(--cor-texto); margin: 0 0 var(--espaco-3); }
+.ui-janela__corpo { display: grid; gap: var(--espaco-3); font-size: 14px; line-height: 1.5; color: var(--cor-texto); }
+.ui-janela__botoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin-top: var(--espaco-4); }
+.ui-janela__botoes > * { flex: 1 1 140px; }
+
+/* ---------------------------- Texto ---------------------------- */
+.ui-texto-suave { color: var(--cor-texto-suave); }
+.ui-numero { font-variant-numeric: tabular-nums; }
+.ui-vazio { padding: var(--espaco-5) var(--espaco-3); text-align: center; color: var(--cor-texto-suave); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-botao { transition: none; }
+  .ui-botao:active { transform: none; }
+}
