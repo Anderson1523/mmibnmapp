@@ -8,8 +8,10 @@ import { iniciarModuloFinanceiro } from './modulos/financeiro';
 import { iniciarModuloInventario } from './modulos/inventario';
 import { iniciarModuloAcademia } from './modulos/academia';
 import { iniciarModuloEnsaios } from './modulos/ensaios';
+import { iniciarModuloCantadas } from './modulos/cantadas';
 
 iniciarModuloFinanceiro();
 iniciarModuloInventario();
 iniciarModuloAcademia();
 iniciarModuloEnsaios();
+iniciarModuloCantadas();

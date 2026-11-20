@@ -171,7 +171,7 @@ são lançadas como erro e a tela mostra `Erro: ...`.
 | Academia | `academia.js` | ✅ Migrada (seções, Drive, importação) |
 | Avisos / Central | `avisos.js`, `central.js` | ⏳ |
 | Ensaios | `ensaio.js` | ✅ Migrado (presença + cronômetro) |
-| Músicas cantadas | `cantadas.js` | ⏳ |
+| Músicas cantadas | `cantadas.js`, `temp-acervo.js` | ✅ Migrada (+ ponte p/ hinários) |
 | Cantor Cristão / Harpa / HCC | `cantor.js`, `harpa.js`, `hinos.js`, `harpa_data.js` | ⏳ |
 | Culto / Setlist | `culto.js` | ⏳ |
 | Cifras / Tom / Vozes | `cifras.js`, `tom-audio.js`, `dsp_core.js`, `vozes.js` | ⏳ |

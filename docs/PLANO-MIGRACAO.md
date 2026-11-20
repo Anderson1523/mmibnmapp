@@ -61,11 +61,15 @@ Serve de modelo para todas as outras.
   na configuração `ensaios` (sem tabela nem tempo real).
 - **Novidade:** a ponte expõe `abrirFerramentas()` (metrônomo / afinador).
 
-## Etapa 4 — Músicas cantadas (histórico) ⏳
-- **Arquivos:** `cantadas.js` (+ remendo em `extras.js`: tela de estatísticas)
-- **O que entrega:** histórico do que já foi cantado e as estatísticas.
-- **Atenção:** usa um atalho da escala (`__escLinhaPorData`); conferir se
-  depende da Etapa 9 (Escala) para a parte de datas.
+## Etapa 4 — Músicas cantadas (histórico) ✅
+- **Arquivos:** `cantadas.js` e `temp-acervo.js` (removidos)
+- **O que entregou:** histórico com busca, filtro A–Z, 8 filtros avançados,
+  ordenação, CSV (ADM), painel de estatísticas, estatísticas por música e o
+  "Editar registros" do ADM. Primeira tela com PONTE para o legado:
+  `window.abrirEstatisticasMusica` (usada por Cantor/Harpa/HCC) passou a abrir
+  o modal React.
+- **Observação:** a formação da escala nas estatísticas por música segue
+  mostrando "sem escala" (a função `__escLinhaPorData` nunca existiu no app).
 
 ---
 

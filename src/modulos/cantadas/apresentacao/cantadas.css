@@ -1,0 +1,76 @@
+/* ================================================================
+   TELA "MÚSICAS QUE JÁ CANTAMOS"
+   Busca + A–Z + filtros + lista agrupada por data; painel de estatísticas.
+   Cores e componentes base vêm do tema.
+================================================================ */
+.ct-tela { display: grid; gap: var(--espaco-3); color: var(--cor-texto); }
+.ct-titulo { margin: 0; font-size: 22px; font-weight: 800; color: var(--cor-marca-forte); }
+[data-theme="dark"] .ct-titulo { color: var(--cor-texto); }
+.ct-contagem { font-size: 12px; color: var(--cor-texto-suave); }
+
+/* A–Z */
+.ct-az { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.ct-az::-webkit-scrollbar { display: none; }
+.ct-az button {
+  flex: none; min-width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--cor-borda); background: var(--cor-cartao);
+  font-weight: 800; font-size: 13px; color: var(--cor-texto); padding: 0 6px; cursor: pointer;
+}
+.ct-az button.ativo { background: var(--cor-marca); border-color: var(--cor-marca); color: #fff; }
+.ct-az button:disabled { opacity: .3; cursor: default; }
+
+.ct-linha { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ct-linha select { flex: 1; min-width: 0; }
+.ct-avancado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ct-avancado label { font-size: 11.5px; font-weight: 800; color: var(--cor-texto-suave); display: grid; gap: 3px; }
+
+/* Lista */
+.ct-grupo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 12px 2px 4px; font-size: 13.5px; font-weight: 700; color: var(--cor-marca-forte); }
+[data-theme="dark"] .ct-grupo { color: var(--cor-texto); }
+.ct-grupo span { font-size: 12px; color: var(--cor-texto-suave); font-weight: 700; background: var(--cor-superficie); border-radius: 10px; padding: 2px 8px; }
+.ct-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-2); }
+.ct-item {
+  display: flex; gap: var(--espaco-3); align-items: flex-start; width: 100%; text-align: left;
+  background: var(--cor-cartao); border: 1px solid var(--cor-borda); border-radius: var(--raio);
+  padding: var(--espaco-3); cursor: pointer; font: inherit; color: inherit;
+}
+.ct-item:focus-visible { outline: none; box-shadow: var(--foco); }
+.ct-item__corpo { flex: 1; min-width: 0; }
+.ct-item__t { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+.ct-item__a { font-size: 12.5px; color: var(--cor-texto-suave); margin-top: 2px; }
+.ct-item__meta { font-size: 12px; color: var(--cor-texto-suave); margin-top: 2px; }
+.ct-item__lado { display: grid; gap: 5px; justify-items: end; flex: none; }
+.ct-badge { font-size: 11px; font-weight: 700; border-radius: var(--raio-pilula); padding: 2px 8px; background: var(--cor-superficie); color: var(--cor-texto-suave); white-space: nowrap; }
+.ct-badge--cifra { background: var(--cor-positivo-fundo); color: var(--cor-positivo); }
+.ct-yt { font-size: 11.5px; font-weight: 700; color: var(--cor-negativo); text-decoration: none; }
+.ct-stats { font-size: 11.5px; font-weight: 700; color: var(--cor-marca); background: none; border: 1px solid var(--cor-borda); border-radius: 8px; padding: 3px 8px; cursor: pointer; }
+
+/* Painel de estatísticas (inline) */
+.ct-stbox { background: var(--cor-cartao); border: 1px solid var(--cor-borda); border-radius: var(--raio); padding: var(--espaco-3); margin-bottom: var(--espaco-2); }
+.ct-stbox b { display: block; margin-bottom: 6px; color: var(--cor-marca-forte); font-size: 13.5px; }
+[data-theme="dark"] .ct-stbox b { color: var(--cor-texto); }
+.ct-st-r { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; padding: 3px 0; border-bottom: 1px dashed var(--cor-borda); }
+.ct-st-bar { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; }
+.ct-st-bar span { width: 74px; flex: none; color: var(--cor-texto-suave); }
+.ct-st-bar i { display: block; height: 12px; background: var(--cor-marca); border-radius: 6px; min-width: 2px; }
+.ct-st-bar b { width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Estatísticas de uma música (modal) */
+.ct-est-sum { display: flex; gap: 10px; margin-bottom: 12px; }
+.ct-est-c { flex: 1; background: var(--cor-superficie); border-radius: 12px; padding: 10px; text-align: center; }
+.ct-est-n { font-size: 26px; font-weight: 900; color: var(--cor-marca-forte); }
+[data-theme="dark"] .ct-est-n { color: var(--cor-texto); }
+.ct-est-l { font-size: 11.5px; color: var(--cor-texto-suave); font-weight: 700; }
+.ct-est-lista { max-height: 50vh; overflow-y: auto; display: grid; gap: 8px; }
+.ct-oc { border: 1px solid var(--cor-borda); border-radius: 12px; padding: 8px 10px; }
+.ct-oc-h { font-size: 13.5px; color: var(--cor-marca-forte); margin-bottom: 4px; }
+[data-theme="dark"] .ct-oc-h { color: var(--cor-texto); }
+.ct-oc-vz { font-size: 12.5px; color: var(--cor-texto-suave); font-style: italic; }
+
+/* Editar registros (ADM) */
+.ct-ed-lista { max-height: 52vh; overflow: auto; border: 1px solid var(--cor-borda); border-radius: 10px; }
+.ct-ed-r { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--cor-borda); font-size: 13px; }
+.ct-ed-r:last-child { border-bottom: 0; }
+.ct-ed-r .tx { flex: 1; min-width: 0; }
+.ct-ed-r .tx b { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-ed-r .tx small { color: var(--cor-texto-suave); font-size: 11.5px; }

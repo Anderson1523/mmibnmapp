@@ -20,9 +20,18 @@ export type { UsuarioDoApp };
  * `let`/`const` no topo de um <script> comum não viram window.xxx,
  * mas continuam acessíveis pelo nome — por isso usamos `declare`.
  * ------------------------------------------------------------------ */
+/** Uma música do cadastro do app (lista DB.musicas). */
+export interface MusicaDoApp {
+  id: string;
+  titulo?: string;
+  tema?: string;
+  cifra?: string;
+}
+
 declare const sb: SupabaseClient | null;
 declare let APP_CFG: Record<string, unknown> | undefined;
-declare let DB: { usuarios?: UsuarioDoApp[] } | undefined;
+declare let DB: { usuarios?: UsuarioDoApp[]; musicas?: MusicaDoApp[] } | undefined;
+declare const MUSICAS_CANTADAS: unknown[] | undefined;
 declare const ROTAS: Record<string, (argumento?: string) => string>;
 
 /** Funções que o app antigo pendura em `window`. */
@@ -35,6 +44,7 @@ interface FuncoesDoAppAntigo {
   modoUsuario?: () => boolean;
   go?: (pagina: string, argumento?: string) => void;
   ehAdmin?: () => boolean;
+  abrirPorTitulo?: (titulo: string, artista: string) => void;
   reduzImagem?: (arquivo: Blob, lado: number, qualidade: number) => Promise<Blob>;
   __drive?: {
     ok: () => boolean;
@@ -81,6 +91,62 @@ export function listarUsuarios(): UsuarioDoApp[] {
   } catch {
     return [];
   }
+}
+
+/** O cadastro de músicas do app (para descobrir coleção/tema, cifra…). */
+export function listarMusicasDoApp(): MusicaDoApp[] {
+  try {
+    return (typeof DB !== 'undefined' && DB?.musicas) || [];
+  } catch {
+    return [];
+  }
+}
+
+/** A lista de músicas já cantadas que o app mantém (MUSICAS_CANTADAS). */
+export function obterRegistrosCantados(): unknown[] {
+  try {
+    return typeof MUSICAS_CANTADAS !== 'undefined' && Array.isArray(MUSICAS_CANTADAS) ? MUSICAS_CANTADAS : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Abre a música ou hino correspondente a um título (tela ainda antiga). */
+export function abrirPorTitulo(titulo: string, artista: string): void {
+  try {
+    appAntigo().abrirPorTitulo?.(titulo, artista);
+  } catch {
+    /* função indisponível: ignora */
+  }
+}
+
+/** Reconstrói a lista de músicas cantadas a partir do banco (após uma edição). */
+export function ressincronizarCantadas(): void {
+  try {
+    (appAntigo() as { cloudCantadas?: () => void }).cloudCantadas?.();
+  } catch {
+    /* indisponível: ignora */
+  }
+}
+
+/** Classifica um título para o selo: tem cifra, não tem, é hino, ou nada. */
+export function classificarTitulo(titulo: string): 'cifra' | 'sem-cifra' | 'hino' | '' {
+  try {
+    const app = appAntigo() as {
+      acharMusicaApp?: (t: string) => string | undefined;
+      acharCifraApp?: (t: string) => string | undefined;
+      acharHinoApp?: (t: string) => unknown;
+    };
+    const idMusica = app.acharMusicaApp?.(titulo) || app.acharCifraApp?.(titulo);
+    if (idMusica) {
+      const musica = listarMusicasDoApp().find((m) => m.id === idMusica);
+      return musica?.cifra ? 'cifra' : 'sem-cifra';
+    }
+    if (app.acharHinoApp?.(titulo)) return 'hino';
+  } catch {
+    /* indisponível */
+  }
+  return '';
 }
 
 /** Pergunta ao sistema de permissões antigo se o usuário cuida de um setor. */
