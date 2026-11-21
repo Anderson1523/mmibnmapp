@@ -32,6 +32,7 @@ declare const sb: SupabaseClient | null;
 declare let APP_CFG: Record<string, unknown> | undefined;
 declare let DB: { usuarios?: UsuarioDoApp[]; musicas?: MusicaDoApp[] } | undefined;
 declare const MUSICAS_CANTADAS: unknown[] | undefined;
+declare const HINOS: unknown[] | undefined;
 declare const ROTAS: Record<string, (argumento?: string) => string>;
 
 /** Funções que o app antigo pendura em `window`. */
@@ -201,6 +202,45 @@ export function irParaPagina(pagina: string, argumento?: string): void {
 /** Avisa ao sistema de permissões antigo qual seção está aberta. */
 export function marcarSecaoAberta(secao: string): void {
   appAntigo().__secAtual = secao;
+}
+
+/** A lista de hinos do Cantor Cristão (window.HINOS). */
+export function obterHinos(): unknown[] {
+  try {
+    return typeof HINOS !== 'undefined' && Array.isArray(HINOS) ? HINOS : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Deslocamento (meios-tons) do "tom do culto" para um item (ex.: "cc:123"). */
+export function tomDoCulto(idDoItem: string): number {
+  try {
+    const fn = (appAntigo() as { tomCulto?: (id: string) => number }).tomCulto;
+    return fn ? Number(fn(idDoItem)) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Abre a partitura (PDF/imagem) no visualizador do app antigo. */
+export function abrirPartitura(endereco: string, titulo: string): void {
+  try {
+    const fn = (appAntigo() as { abrirPartitura?: (url: string, titulo: string) => void }).abrirPartitura;
+    if (fn) fn(endereco, titulo);
+    else window.open(endereco, '_blank', 'noopener');
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Abre as estatísticas de uma música (modal instalado pelo módulo Cantadas). */
+export function abrirEstatisticasDaMusica(titulo: string, hinario: string): void {
+  try {
+    (window as unknown as { abrirEstatisticasMusica?: (t: string, h?: string) => void }).abrirEstatisticasMusica?.(titulo, hinario);
+  } catch {
+    /* indisponível */
+  }
 }
 
 /** Abre as ferramentas do app antigo (metrônomo / afinador). */

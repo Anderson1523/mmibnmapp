@@ -15,3 +15,7 @@ iniciarModuloInventario();
 iniciarModuloAcademia();
 iniciarModuloEnsaios();
 iniciarModuloCantadas();
+// Cantor: o motor (dominio) ja esta pronto e provado. A TELA do leitor fica
+// parada: a visao do hino e decorada por modulos legados (cifras.js diagramas,
+// vozes.js, extras.js PDF) que injetam nos no DOM do React e quebram ao
+// re-renderizar (transpor). Ligar so apos decidir a estrategia (ver docs).

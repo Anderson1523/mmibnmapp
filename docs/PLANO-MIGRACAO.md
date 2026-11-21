@@ -73,6 +73,23 @@ Serve de modelo para todas as outras.
 
 ---
 
+## Cantor Cristão — motor pronto, leitor PARADO ⏸️
+- **Feito:** o motor de acordes/transposição/busca como domínio puro
+  (`src/modulos/cantor/dominio/`), com 29 testes e **validação cruzada: 79.304
+  comparações (581 hinos × 8 transposições) contra o motor antigo, 0 divergências**.
+- **Leitor construído, mas NÃO ligado** (`src/modulos/cantor/aplicacao|infraestrutura|apresentacao`):
+  a visão do hino em React funciona na abertura, mas **quebra ao re-renderizar**
+  (ex.: transpor). Motivo: a visão do hino não é só do `cantor.js` — os módulos
+  `cifras.js` (diagramas de acordes), `vozes.js` e `extras.js` (botão de PDF)
+  **injetam nós no DOM que o React controla**; ao reconciliar, o React dá
+  `insertBefore ... not a child` e a tela zera.
+- **Decisão pendente (do usuário):** (a) migrar o CLUSTER inteiro do hino —
+  cantor + cifras (diagramas) + vozes + PDF — para React, grande; (b) ligar o
+  leitor React suprimindo esses enfeites na subárvore `.tela-react`, perdendo
+  os diagramas/PDF/voz até migrá-los; ou (c) manter o hino no legado (estável)
+  e usar o motor React só quando o resto migrar.
+- **Enquanto isso:** o Cantor segue 100% no legado (estável, sem regressão).
+
 ## Etapa 6 — Cifra, tom e áudio (a base dos hinários) ⏳
 - **Arquivos:** `cifras.js`, `tom-audio.js`, `tom-worker.js`, `dsp_core.js`, `vozes.js`
 - **Por que antes dos hinários:** Cantor, Harpa e o editor de música usam
