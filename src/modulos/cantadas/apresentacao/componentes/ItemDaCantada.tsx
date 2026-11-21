@@ -21,30 +21,29 @@ export function ItemDaCantada({ derivado, selo, mostrarMeta, aoAbrir, aoVerEstat
   const temTom = m.t && !/^x+$/i.test(String(m.t).trim());
 
   return (
-    <li>
-      <button type="button" className="ct-item" onClick={aoAbrir}>
-        <span className="ct-item__corpo">
-          <span className="ct-item__t">{m.m}</span>
-          <span className="ct-item__a">
-            {derivado.artista}
-            {derivado.cantor && ` · 🎤 ${derivado.cantor}`}
-            {temTom && ` · Tom ${m.t}`}
+    <li className="ct-item">
+      {/* Só o corpo é clicável para abrir a música; as ações ficam ao lado. */}
+      <button type="button" className="ct-item__corpo" onClick={aoAbrir}>
+        <span className="ct-item__t">{m.m}</span>
+        <span className="ct-item__a">
+          {derivado.artista}
+          {derivado.cantor && ` · 🎤 ${derivado.cantor}`}
+          {temTom && ` · Tom ${m.t}`}
+        </span>
+        {mostrarMeta && (
+          <span className="ct-item__meta">
+            {derivado.data} · {derivado.culto}
+            {derivado.evento !== 'Culto regular' && ` · ${derivado.evento}`}
           </span>
-          {mostrarMeta && (
-            <span className="ct-item__meta">
-              {derivado.data} · {derivado.culto}
-              {derivado.evento !== 'Culto regular' && ` · ${derivado.evento}`}
-            </span>
-          )}
-        </span>
-        <span className="ct-item__lado">
-          {selo && <span className={`ct-badge${selo === 'cifra' ? ' ct-badge--cifra' : ''}`}>{TEXTO_DO_SELO[selo]}</span>}
-          {m.w && (
-            <a className="ct-yt" href={m.w} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>▶ YouTube</a>
-          )}
-          <button type="button" className="ct-stats" onClick={(e) => { e.stopPropagation(); aoVerEstatisticas(); }}>📊 Estatísticas</button>
-        </span>
+        )}
       </button>
+      <span className="ct-item__lado">
+        {selo && <span className={`ct-badge${selo === 'cifra' ? ' ct-badge--cifra' : ''}`}>{TEXTO_DO_SELO[selo]}</span>}
+        {m.w && (
+          <a className="ct-yt" href={m.w} target="_blank" rel="noopener">▶ YouTube</a>
+        )}
+        <button type="button" className="ct-stats" onClick={aoVerEstatisticas}>📊 Estatísticas</button>
+      </span>
     </li>
   );
 }
