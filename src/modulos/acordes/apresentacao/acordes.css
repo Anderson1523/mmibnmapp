@@ -1,0 +1,44 @@
+/* Painel "Acordes desta música" e janela VARIAR. Cores pelo tema. */
+.ac-box {
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: var(--espaco-3);
+  margin: var(--espaco-3) 0;
+}
+.ac-h { display: flex; align-items: center; gap: var(--espaco-2); flex-wrap: wrap; }
+.ac-h > b { color: var(--cor-marca-forte); font-size: 14px; }
+[data-theme="dark"] .ac-h > b { color: var(--cor-texto); }
+.ac-seg { display: inline-flex; border: 1px solid var(--cor-borda); border-radius: var(--raio-pilula); overflow: hidden; margin-left: auto; }
+.ac-seg button { border: 0; background: var(--cor-cartao); color: var(--cor-texto); font: inherit; font-size: 12.5px; font-weight: 650; padding: 5px 10px; cursor: pointer; }
+.ac-seg button.on { background: var(--cor-marca); color: #fff; }
+.ac-seg.md { margin: 0 0 var(--espaco-3); }
+.ac-x { border: 1px solid var(--cor-borda); background: var(--cor-cartao); color: var(--cor-texto-suave); border-radius: 8px; width: 32px; height: 30px; cursor: pointer; }
+.ac-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--espaco-2); }
+.ac-chips span { background: var(--cor-superficie); color: var(--cor-texto); border-radius: var(--raio-pilula); padding: 3px 10px; font-size: 13px; font-weight: 700; }
+
+.ac-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--espaco-2); margin-top: var(--espaco-3); }
+.ac-lista.pn { grid-template-columns: 1fr 1fr; }
+.ac-cel {
+  display: grid; justify-items: center; gap: 4px;
+  background: var(--cor-cartao); border: 1px solid var(--cor-borda); border-radius: var(--raio);
+  padding: 8px 6px; cursor: pointer; color: var(--cor-acorde, #a8350a); font: inherit;
+}
+.ac-cel b { color: var(--cor-texto); font-size: 13px; }
+.ac-cel.sem small { color: var(--cor-texto-suave); font-size: 11px; }
+.ac-cel:focus-visible { outline: none; box-shadow: var(--foco); }
+.ac-svg { width: 100%; max-width: 110px; height: auto; color: var(--cor-texto); }
+.ac-svg.pn { max-width: 100%; }
+.ac-dica { font-size: 12px; color: var(--cor-texto-suave); margin: var(--espaco-2) 0 0; }
+
+.ac-pop { display: grid; gap: var(--espaco-2); justify-items: center; }
+.ac-pop-desenho { color: var(--cor-acorde, #a8350a); min-height: 120px; display: grid; place-items: center; width: 100%; }
+.ac-pop-desenho .ac-svg { max-width: 220px; }
+.ac-var { display: flex; align-items: center; gap: var(--espaco-2); }
+.ac-var button { border: 1px solid var(--cor-borda); background: var(--cor-cartao); color: var(--cor-texto); border-radius: 8px; min-width: 34px; height: 34px; cursor: pointer; font-weight: 700; }
+.ac-var button.v { background: var(--cor-marca); color: #fff; border-color: var(--cor-marca); width: auto; padding: 0 12px; }
+.ac-var span { font-size: 13px; color: var(--cor-texto-suave); }
+.ac-ouvir { border: 1px solid var(--cor-borda); background: var(--cor-superficie); color: var(--cor-texto); border-radius: var(--raio); padding: 8px 14px; cursor: pointer; font: inherit; font-weight: 650; }
+
+/* acorde clicável na cifra */
+.cc-song .c { cursor: pointer; }

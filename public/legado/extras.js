@@ -404,7 +404,7 @@ function organiza(tools){
 }
 function zoomLetra(box,song){ try{ const v=song.style.getPropertyValue('--cc-fs')||getComputedStyle(song).getPropertyValue('--cc-fs'); if(v) box.style.setProperty('--cc-fs',v.trim()); }catch(_){} }
 function aplicaLetra(forca){
-  const tools=document.querySelector('#content .cc-tools'); if(!tools) return;
+  const tools=document.querySelector('#content .cc-tools'); if(!tools || tools.closest('.tela-react')) return;
   tools.querySelectorAll(':scope > .cc-letra-bt').forEach(b=>b.remove());
   organiza(tools);
   const L=window.__modoLetra;
@@ -724,6 +724,8 @@ window.amTocar=function(t,i){
   else { const v=(window.__amP||{})[i]; if(v) tocarNotas('p',notasPiano(v)); }
 };
 function acordesNaTela(){
+  /* telas React (.tela-react) desenham o painel de acordes em React */
+  const _r=document.querySelector('#content .cc-song, #content .hcc-song, #content #zoomTarget'); if(_r && _r.closest('.tela-react')) return null;
   const z=document.querySelector('#content #zoomTarget');
   if(z) return {alvo:z, lista:[...z.querySelectorAll('.cf-ac')].map(x=>x.textContent.trim())};
   const song=document.querySelector('#content .cc-song, #content .hcc-song');
@@ -749,6 +751,7 @@ function acordesDaMusica(forca){
 /* tocar num acorde da cifra: mostra o desenho (violão ou piano) */
 document.addEventListener('click',ev=>{
   const c=ev.target.closest && ev.target.closest('#zoomTarget .cf-ac, .cc-song .c, .cc-song .cf-ac, .hcc-song .cf-ac'); if(!c) return;
+  if(c.closest('.tela-react')) return;   /* telas React tratam o clique no acorde */
   const nome=c.textContent.trim(); if(!nome || !/^[A-G]/.test(nome)) return;
   if(c.closest('.cc-song.editing') || document.querySelector('.cc-song.editing, #zoomTarget[contenteditable=true]')) return;   /* editando: não atrapalha */
   abrirAcorde(nome);
@@ -781,7 +784,7 @@ window.popInst=function(i){ if(!POP) return; POP.inst=i; POP.i=0; localStorage.s
 
 /* espaço a mais entre a introdução e a música */
 function espacoIntro(){
-  const z=document.querySelector('#content #zoomTarget'); if(!z || z.dataset.esp===z.innerHTML.length+'') return;
+  const z=document.querySelector('#content #zoomTarget'); if(!z || z.closest('.tela-react') || z.dataset.esp===z.innerHTML.length+'') return;
   const ls=z.innerHTML.split('\n'); const i=ls.findIndex(l=>/Intro/i.test(l.replace(/<[^>]+>/g,'')));
   if(i<0 || i>3){ z.dataset.esp=z.innerHTML.length+''; return; }
   const ehAc=l=>/^<span class="cf-ch">/.test(l);
@@ -2371,7 +2374,7 @@ if(window.navigation && navigation.addEventListener){
 }
 
 /* imagens da introdução do Cantor (cc-intro): lidas do repositório de partituras, com reserva no app */
-function introsDoRepo(){ document.querySelectorAll('#content img[src^="cc-intro/"]').forEach(im=>{ if(im.dataset.repo) return; im.dataset.repo='1'; const loc=im.getAttribute('src'); const nome=loc.split('/').pop();
+function introsDoRepo(){ document.querySelectorAll('#content img[src^="cc-intro/"]').forEach(im=>{ if(im.dataset.repo) return; if(im.closest('.tela-react')) return; im.dataset.repo='1'; const loc=im.getAttribute('src'); const nome=loc.split('/').pop();
   const noRepo=INDICE && INDICE['cc-intro'] && INDICE['cc-intro'].includes(nome);
   if(noRepo){ im.dataset.res=loc; im.onerror=function(){ if(!this.dataset.r){ this.dataset.r=1; this.src=this.dataset.res; } }; im.src=PART_BASE+'cc-intro/'+nome; }
   else { im.onerror=function(){ if(!this.dataset.r){ this.dataset.r=1; this.src=PART_BASE+'cc-intro/'+nome; } }; } }); }
@@ -2700,7 +2703,7 @@ function botaoPdf(){
   const z=document.querySelector('#content #zoomTarget');
   if(z){ const rol=document.getElementById('musRolBtn'); if(rol && !document.getElementById('btPdfCifra')) rol.insertAdjacentHTML('afterend','<button type="button" id="btPdfCifra" class="mm-rol pdf-bt" onclick="verCifraPdf()">📄 Cifra em PDF</button>'); return; }
   const tools=document.querySelector('#content .cc-page .cc-tools'); const song=document.querySelector('#content .cc-page .cc-song');
-  if(tools && song && !tools.querySelector('#btPdfCifra')){ const g=tools.querySelector('.cc-gm')||tools.querySelector('.cc-gv')||tools; g.insertAdjacentHTML('beforeend','<button class="tog" id="btPdfCifra" onclick="verCifraPdf()">📄 Cifra em PDF</button>'); }
+  if(tools && song && !tools.closest('.tela-react') && !tools.querySelector('#btPdfCifra')){ const g=tools.querySelector('.cc-gm')||tools.querySelector('.cc-gv')||tools; g.insertAdjacentHTML('beforeend','<button class="tog" id="btPdfCifra" onclick="verCifraPdf()">📄 Cifra em PDF</button>'); }
 }
 aoMudar(()=>{ botaoPdf(); botaoPartituraMusica(); });
 

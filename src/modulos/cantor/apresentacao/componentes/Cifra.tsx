@@ -5,6 +5,7 @@
  * (para mostrar o hífen) depois de desenhar.
  */
 import { Fragment, useLayoutEffect, useRef } from 'react';
+import { usarAcordes } from '@/modulos/acordes/apresentacao/contexto';
 import { alinharLinha } from '../../dominio/linha';
 import { linhaParaMostrar, type EdicoesDoCantor } from '../../dominio/edicoes';
 import type { Hino } from '../../dominio/tipos';
@@ -40,6 +41,7 @@ function ajustarHifens(song: HTMLElement) {
 
 export function Cifra({ hino, passos, bemois, edicoes, mostrarCifras, tamanhoDaLetra }: Propriedades) {
   const ref = useRef<HTMLDivElement>(null);
+  const { abrirAcorde } = usarAcordes();
 
   useLayoutEffect(() => {
     if (ref.current) ajustarHifens(ref.current);
@@ -66,7 +68,7 @@ export function Cifra({ hino, passos, bemois, edicoes, mostrarCifras, tamanhoDaL
                       <span className="w">
                         {palavra.map((pedaco, pj) => (
                           <span className="p" data-pos={pedaco.pos} data-ci={pedaco.ci} key={pj}>
-                            <span className="c">{pedaco.acorde ?? ''}</span>
+                            <span className="c" onClick={pedaco.acorde ? () => abrirAcorde(pedaco.acorde!) : undefined}>{pedaco.acorde ?? ''}</span>
                             <span className="t">{pedaco.texto}</span>
                           </span>
                         ))}

@@ -5,8 +5,10 @@
  * virão na próxima etapa.
  */
 import { useState } from 'react';
+import { PainelDeAcordes } from '@/modulos/acordes/apresentacao/PainelDeAcordes';
 import type { EdicoesDoCantor } from '../../dominio/edicoes';
 import { hinoFoiEditado } from '../../dominio/edicoes';
+import { acordesDoHino } from '../../dominio/acordesDoHino';
 import type { Hino } from '../../dominio/tipos';
 import { usarRolagem } from '../ganchos/usarRolagem';
 import { introExiste } from '../intros';
@@ -106,6 +108,10 @@ export function HinoView(p: Propriedades) {
             <a className="tog cc-yt-chip" href={urlDoYoutube(p.linkYoutube)} target="_blank" rel="noopener">▶ Ouvir no YouTube</a>
           )}
         </div>
+
+        {p.mostrarCifras && !modoLetra && (
+          <PainelDeAcordes acordes={acordesDoHino(hino, p.passos, p.bemois, p.edicoes)} />
+        )}
 
         {modoLetra ? (
           <div className="cc-song" style={{ ['--cc-fs' as string]: `${p.tamanhoDaLetra}px` }}>

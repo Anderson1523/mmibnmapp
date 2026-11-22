@@ -3,8 +3,11 @@
  * Lista de hinos com busca ↔ visão do hino (cifra, transpor, rolagem, letra).
  * A edição de cifra pelo ADM virá numa etapa seguinte.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { registrarJanelaAberta } from '@/compartilhado/apresentacao/botaoVoltar';
+import { ProvedorDeAcordes } from '@/modulos/acordes/apresentacao/contexto';
+import { criarTocador } from '@/modulos/acordes/montagem';
+import '@/modulos/acordes/apresentacao/acordes.css';
 import type { CasosDeUsoDoCantor } from '../aplicacao/casosDeUsoDoCantor';
 import { infoDoTom, passoCurto } from '../dominio/acordes';
 import { buscar } from '../dominio/busca';
@@ -144,9 +147,12 @@ function ConteudoDaTela() {
 }
 
 export function TelaCantor({ casosDeUso }: { casosDeUso: CasosDeUsoDoCantor }) {
+  const tocador = useMemo(() => criarTocador(), []);
   return (
     <ProvedorDoCantor casosDeUso={casosDeUso}>
-      <ConteudoDaTela />
+      <ProvedorDeAcordes tocador={tocador}>
+        <ConteudoDaTela />
+      </ProvedorDeAcordes>
     </ProvedorDoCantor>
   );
 }
