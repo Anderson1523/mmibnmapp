@@ -73,35 +73,41 @@ Serve de modelo para todas as outras.
 
 ---
 
-## Cantor Cristão — motor pronto, leitor PARADO ⏸️
-- **Feito:** o motor de acordes/transposição/busca como domínio puro
-  (`src/modulos/cantor/dominio/`), com 29 testes e **validação cruzada: 79.304
-  comparações (581 hinos × 8 transposições) contra o motor antigo, 0 divergências**.
-- **Leitor construído, mas NÃO ligado** (`src/modulos/cantor/aplicacao|infraestrutura|apresentacao`):
-  a visão do hino em React funciona na abertura, mas **quebra ao re-renderizar**
-  (ex.: transpor). Motivo: a visão do hino não é só do `cantor.js` — os módulos
-  `cifras.js` (diagramas de acordes), `vozes.js` e `extras.js` (botão de PDF)
-  **injetam nós no DOM que o React controla**; ao reconciliar, o React dá
-  `insertBefore ... not a child` e a tela zera.
-- **Decisão pendente (do usuário):** (a) migrar o CLUSTER inteiro do hino —
-  cantor + cifras (diagramas) + vozes + PDF — para React, grande; (b) ligar o
-  leitor React suprimindo esses enfeites na subárvore `.tela-react`, perdendo
-  os diagramas/PDF/voz até migrá-los; ou (c) manter o hino no legado (estável)
-  e usar o motor React só quando o resto migrar.
-- **Enquanto isso:** o Cantor segue 100% no legado (estável, sem regressão).
+## Cantor Cristão — leitor em React ✅ (decisão: alternativa "b")
+- **Motor de acordes/transposição/busca** como domínio puro
+  (`src/modulos/cantor/dominio/`): **validação cruzada 79.304 comparações
+  (581 hinos × 8 transposições), 0 divergências**.
+- **Motor de diagramas + áudio** como módulo compartilhado
+  (`src/modulos/acordes/`): parsing, posições de violão, variações de piano,
+  diagramas SVG (violão e piano), janela "VARIAR" e áudio (amostras FluidR3
+  com reserva sintetizada). **Validação cruzada da matemática: 1.682
+  combinações, 0 divergências.**
+- **Leitor React LIGADO** (commit `58bbbd8`): lista com busca, visão do hino,
+  cifra, transpor, rolagem, letra, favoritos, painel "Acordes desta música"
+  (violão/piano) e acordes clicáveis que abrem a janela VARIAR.
+- **Como o crash foi resolvido:** em vez de deixar `cifras.js`/`vozes.js`/
+  `extras.js` decorarem o DOM do React (o que dava `insertBefore ... not a
+  child` ao transpor), esses enfeites são **suprimidos na subárvore
+  `.tela-react`** (6 guardas no `extras.js`) e redesenhados em React.
+- **Verificado no navegador:** 8+ transposições sem crash, 0 erros de console,
+  diagramas violão/piano corretos, clique no acorde abre VARIAR.
 
-## Etapa 6 — Cifra, tom e áudio (a base dos hinários) ⏳
+## Etapa 6 — Cifra, tom e áudio (a base dos hinários) 🔄 parcial
 - **Arquivos:** `cifras.js`, `tom-audio.js`, `tom-worker.js`, `dsp_core.js`, `vozes.js`
-- **Por que antes dos hinários:** Cantor, Harpa e o editor de música usam
-  tudo isto (transpor tom, tocar a nota, mostrar a cifra). Migrar a base uma
-  vez evita repetir nas etapas 7 e 8.
-- **Cuidado:** é a parte mais técnica (processamento de som). Testar bastante
-  o tom e o áudio antes de seguir.
+- **Feito:** a parte que o Cantor usa — cifra, transposição, diagramas de
+  acordes e áudio — já vive em React (`src/modulos/acordes/` + domínio do
+  Cantor). Os `.js` legados **continuam no repo** porque Harpa/HCC ainda os
+  usam; serão removidos quando a Etapa 8 migrar.
+- **Falta:** reaproveitar esse motor na Harpa/HCC (Etapa 8) e então apagar os
+  `.js` legados correspondentes.
 
-## Etapa 7 — Cantor Cristão ⏳
-- **Arquivos:** `cantor.js`, `partitura-pdf.js` (+ parte do `extras.js`: letra dos hinos)
-- **Depende de:** etapa 6.
-- **O que entrega:** hinário do Cantor Cristão (busca, cifra, letra, áudio, partitura).
+## Etapa 7 — Cantor Cristão ✅ (leitor) · ⏳ ações de ADM
+- **Arquivos:** `cantor.js`, `partitura-pdf.js` (+ parte do `extras.js`)
+- **Entregue:** hinário do Cantor em React (busca, cifra, letra, transpor,
+  rolagem, favoritos, acordes). `cantor.js` ainda não foi apagado (a lista e a
+  navegação são montadas na casca legada por enquanto).
+- **Adiado para a fase de ADM:** editar cifra, modo "ao vivo", "Enviar para
+  SETLIST" e "Cifra em PDF" (seguem funcionando nos outros hinários legados).
 - **Observação:** `hinos.js` e `harpa_data.js` são **dados** (as letras), não
   viram código — continuam como estão.
 
