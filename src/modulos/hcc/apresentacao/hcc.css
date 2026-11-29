@@ -1,0 +1,25 @@
+/* Cifra em texto do HCC. Reaproveita as classes cc- e cf- do app antigo;
+   aqui so reforcamos o essencial, restrito a subarvore React (.tela-react). */
+.tela-react .cc-tx {
+  white-space: pre;
+  overflow-x: auto;
+  font-size: var(--cc-fs, 20px);
+  line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.tela-react .cc-tx .cf-sec {
+  display: inline;
+  font-weight: 700;
+  color: var(--cor-marca, #0a7a4b);
+}
+.tela-react .cc-tx .cf-ch {
+  color: var(--cor-acorde, #a8350a);
+  font-weight: 700;
+}
+.tela-react .cc-tx .cf-ac {
+  cursor: pointer;
+}
+.tela-react .cc-tx .cf-lb {
+  color: var(--cor-texto-suave, #6b7a86);
+  font-weight: 700;
+}

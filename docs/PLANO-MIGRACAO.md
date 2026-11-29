@@ -111,10 +111,25 @@ Serve de modelo para todas as outras.
 - **Observação:** `hinos.js` e `harpa_data.js` são **dados** (as letras), não
   viram código — continuam como estão.
 
-## Etapa 8 — Harpa Cristã e HCC ⏳
-- **Arquivos:** `harpa.js` (+ parte do `extras.js`: HCC, partituras da Harpa)
-- **Depende de:** etapas 6 e 7 (reaproveita quase tudo do Cantor).
-- **O que entrega:** Harpa e HCC com a mesma paridade (cifra, letra, áudio, partitura).
+## Etapa 8 — Harpa Cristã e HCC ✅ (leitores) · ⏳ ações de ADM
+- **Arquivos:** `harpa.js`, seção HCC do `extras.js` (ainda no repo; removidos na casca)
+- **Harpa:** o módulo `cantor` virou um **hinário parametrizável**
+  (`ConfiguracaoDoHinario`): Cantor e Harpa são duas instâncias do MESMO leitor.
+  Novo módulo `src/modulos/harpa/` só com a configuração (dados `HARPA`, chaves
+  `ibnm_hr_*`, prefixo `hr:`, rota `harpa`, partitura `partituras_harpa/`).
+- **HCC:** módulo novo `src/modulos/hcc/` — cifra em **texto livre** (motor de
+  cifra-texto portado como domínio puro e validado contra o legado: 0/20
+  `ehLinhaDeAcordes`, 0/392 `transporTom`; `transporTexto` 1/140, que é um bug
+  do legado evitado). Lista do Supabase via ponte, transposição, PARTITURA no
+  site da Coletânea, YouTube. Hoje os hinos são só-PDF (ninguém escreveu cifra
+  ainda); quando um ADM escrever, a cifra aparece transponível.
+- **Reaproveitado:** os três hinários usam o mesmo módulo `acordes` (painel
+  violão/piano + janela VARIAR + áudio).
+- **Verificado:** Cantor/Harpa/HCC ligados juntos, transpõem sem crash, 137
+  testes, tsc e build OK.
+- **Adiado p/ a fase de ADM:** editar cifra, "Enviar para SETLIST", ao vivo,
+  compartilhar/WhatsApp, link do YouTube, e religar `window.hccAbrir` ao React
+  (o Culto/Setlist ainda abre o HCC pelo legado — some na Etapa 9).
 
 ---
 

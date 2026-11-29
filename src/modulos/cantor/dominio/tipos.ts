@@ -26,4 +26,6 @@ export interface Hino {
   letra?: string;
   /** Hino sem página no PDF de origem. */
   missing?: boolean;
+  /** Endereço próprio da partitura, quando o hino traz um (ex.: Harpa). */
+  partitura?: string;
 }

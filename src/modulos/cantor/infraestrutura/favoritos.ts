@@ -1,69 +1,72 @@
 /**
- * FAVORITOS DO CANTOR (por usuário)
- * Guardados no aparelho (localStorage) e na nuvem (tabela cantor_favoritos),
- * para não sumirem ao trocar de celular. Mesmas chaves do app antigo.
+ * FAVORITOS (por usuário)
+ * Guardados no aparelho (localStorage) e, quando o hinário tem tabela na
+ * nuvem, também lá (para não sumirem ao trocar de celular). As chaves e a
+ * tabela vêm da configuração do hinário.
  */
-import { obterUsuarioAtual } from '@/ponte/appAntigo';
-import { obterClienteSupabase } from '@/ponte/appAntigo';
+import { obterClienteSupabase, obterUsuarioAtual } from '@/ponte/appAntigo';
+import type { ConfigDeFavoritos } from '../aplicacao/configuracaoDoHinario';
 import type { RepositorioDeFavoritos } from '../aplicacao/portas';
 
-function chaveLocal(): string {
-  const email = obterUsuarioAtual()?.email || 'anon';
-  return `ibnm_cc_favs_${email}`;
-}
-
-function lerLocal(): Set<number> {
-  try {
-    return new Set<number>((JSON.parse(localStorage.getItem(chaveLocal()) || '[]') || []).map(Number));
-  } catch {
-    return new Set();
+export function criarFavoritos({ chaveBase, tabela }: ConfigDeFavoritos): RepositorioDeFavoritos {
+  function chaveLocal(): string {
+    const email = obterUsuarioAtual()?.email || 'anon';
+    return `${chaveBase}${email}`;
   }
-}
 
-function salvarLocal(favoritos: Set<number>): void {
-  try {
-    localStorage.setItem(chaveLocal(), JSON.stringify([...favoritos]));
-  } catch {
-    /* ignora */
-  }
-}
-
-export const favoritosDoCantor: RepositorioDeFavoritos = {
-  async ler() {
-    const locais = lerLocal();
-    const usuario = obterUsuarioAtual();
-    if (!usuario) return [...locais];
+  function lerLocal(): Set<number> {
     try {
-      const resposta = await obterClienteSupabase().from('cantor_favoritos').select('num').eq('user_id', usuario.id);
-      if (resposta.error) return [...locais];
-      const naNuvem = new Set<number>((resposta.data || []).map((r) => Number((r as { num: number }).num)));
-      // Sobe para a nuvem os que só existem no aparelho.
-      const soLocais = [...locais].filter((n) => !naNuvem.has(n));
-      if (soLocais.length) {
-        await obterClienteSupabase().from('cantor_favoritos').insert(soLocais.map((num) => ({ user_id: usuario.id, num })));
-        soLocais.forEach((n) => naNuvem.add(n));
+      return new Set<number>((JSON.parse(localStorage.getItem(chaveLocal()) || '[]') || []).map(Number));
+    } catch {
+      return new Set();
+    }
+  }
+
+  function salvarLocal(favoritos: Set<number>): void {
+    try {
+      localStorage.setItem(chaveLocal(), JSON.stringify([...favoritos]));
+    } catch {
+      /* ignora */
+    }
+  }
+
+  return {
+    async ler() {
+      const locais = lerLocal();
+      const usuario = obterUsuarioAtual();
+      if (!tabela || !usuario) return [...locais];
+      try {
+        const resposta = await obterClienteSupabase().from(tabela).select('num').eq('user_id', usuario.id);
+        if (resposta.error) return [...locais];
+        const naNuvem = new Set<number>((resposta.data || []).map((r) => Number((r as { num: number }).num)));
+        // Sobe para a nuvem os que só existem no aparelho.
+        const soLocais = [...locais].filter((n) => !naNuvem.has(n));
+        if (soLocais.length) {
+          await obterClienteSupabase().from(tabela).insert(soLocais.map((num) => ({ user_id: usuario.id, num })));
+          soLocais.forEach((n) => naNuvem.add(n));
+        }
+        salvarLocal(naNuvem);
+        return [...naNuvem];
+      } catch {
+        return [...locais];
       }
-      salvarLocal(naNuvem);
-      return [...naNuvem];
-    } catch {
-      return [...locais];
-    }
-  },
+    },
 
-  async definir(numeroDoHino, marcado) {
-    const favoritos = lerLocal();
-    if (marcado) favoritos.add(numeroDoHino);
-    else favoritos.delete(numeroDoHino);
-    salvarLocal(favoritos);
+    async definir(numeroDoHino, marcado) {
+      const favoritos = lerLocal();
+      if (marcado) favoritos.add(numeroDoHino);
+      else favoritos.delete(numeroDoHino);
+      salvarLocal(favoritos);
 
-    const usuario = obterUsuarioAtual();
-    if (!usuario) return;
-    try {
-      const tabela = obterClienteSupabase().from('cantor_favoritos');
-      if (marcado) await tabela.upsert({ user_id: usuario.id, num: numeroDoHino });
-      else await tabela.delete().eq('user_id', usuario.id).eq('num', numeroDoHino);
-    } catch {
-      /* sem internet: fica no aparelho */
-    }
-  },
-};
+      const usuario = obterUsuarioAtual();
+      if (!tabela || !usuario) return;
+      try {
+        const alvo = obterClienteSupabase().from(tabela);
+        if (marcado) await alvo.upsert({ user_id: usuario.id, num: numeroDoHino });
+        else await alvo.delete().eq('user_id', usuario.id).eq('num', numeroDoHino);
+      } catch {
+        /* sem internet: fica no aparelho */
+      }
+    },
+  };
+}

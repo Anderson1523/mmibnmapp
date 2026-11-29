@@ -1,26 +1,28 @@
-/** MONTAGEM DO MÓDULO — encaixa as implementações reais nos casos de uso. */
+/** MONTAGEM DO HINÁRIO — encaixa as implementações reais nos casos de uso. */
 import { sessaoDoAppAntigo } from '@/compartilhado/infraestrutura/sessaoDoAppAntigo';
 import { criarCasosDeUsoDoCantor, type CasosDeUsoDoCantor } from './aplicacao/casosDeUsoDoCantor';
+import type { ConfiguracaoDoHinario } from './aplicacao/configuracaoDoHinario';
 import type { PortasDoCantor } from './aplicacao/portas';
-import { fonteDeEdicoes, fonteDeLinks, vigiaDoCantor } from './infraestrutura/edicoesELinks';
-import { favoritosDoCantor } from './infraestrutura/favoritos';
-import { aberturasExternas, fonteDeHinos, tomDoCultoDoApp } from './infraestrutura/fontesDoAppAntigo';
-import { preferenciasLocais } from './infraestrutura/preferenciasLocais';
+import { criarFonteDeEdicoes, criarFonteDeLinks, criarVigia } from './infraestrutura/edicoesELinks';
+import { criarFavoritos } from './infraestrutura/favoritos';
+import { criarAberturasExternas, criarFonteDeHinos, tomDoCultoDoApp } from './infraestrutura/fontesDoAppAntigo';
+import { criarPreferenciasLocais } from './infraestrutura/preferenciasLocais';
 
-export function criarPortasReais(): PortasDoCantor {
+export function criarPortasReais(config: ConfiguracaoDoHinario): PortasDoCantor {
   return {
-    hinos: fonteDeHinos,
+    hinos: criarFonteDeHinos(config),
     tomDoCulto: tomDoCultoDoApp,
-    preferencias: preferenciasLocais,
-    favoritos: favoritosDoCantor,
-    edicoes: fonteDeEdicoes,
-    links: fonteDeLinks,
-    externas: aberturasExternas,
-    vigia: vigiaDoCantor,
+    preferencias: criarPreferenciasLocais(config.chaveDePreferencias),
+    favoritos: criarFavoritos(config.favoritos),
+    edicoes: criarFonteDeEdicoes(config.edicoes),
+    links: criarFonteDeLinks(config.links),
+    externas: criarAberturasExternas(config),
+    vigia: criarVigia(config),
     sessao: sessaoDoAppAntigo,
   };
 }
 
-export function montarCantor(): CasosDeUsoDoCantor {
-  return criarCasosDeUsoDoCantor(criarPortasReais());
+/** Monta os casos de uso de um hinário a partir da sua configuração. */
+export function montarHinario(config: ConfiguracaoDoHinario): CasosDeUsoDoCantor {
+  return criarCasosDeUsoDoCantor(criarPortasReais(config), config);
 }

@@ -10,6 +10,8 @@ import { iniciarModuloAcademia } from './modulos/academia';
 import { iniciarModuloEnsaios } from './modulos/ensaios';
 import { iniciarModuloCantadas } from './modulos/cantadas';
 import { iniciarModuloCantor } from './modulos/cantor';
+import { iniciarModuloHarpa } from './modulos/harpa';
+import { iniciarModuloHcc } from './modulos/hcc';
 
 iniciarModuloFinanceiro();
 iniciarModuloInventario();
@@ -22,3 +24,7 @@ iniciarModuloCantadas();
 // decoravam o hino sao suprimidos na subarvore .tela-react. Acoes de ADM
 // (editar cifra, ao vivo, setlist, "Cifra em PDF") ficam para o passo de ADM.
 iniciarModuloCantor();
+// Harpa Cristã: mesmo leitor do Cantor, parametrizado (hinário = configuração).
+iniciarModuloHarpa();
+// HCC (Hinário para o Culto Cristão): cifra em texto livre, lista do Supabase.
+iniciarModuloHcc();

@@ -1,17 +1,21 @@
 /** Hinos, tom do culto e aberturas externas, vindos do app antigo. */
-import { abrirEstatisticasDaMusica, abrirPartitura, obterHinos, tomDoCulto } from '@/ponte/appAntigo';
+import { abrirEstatisticasDaMusica, abrirPartitura, tomDoCulto } from '@/ponte/appAntigo';
+import type { ConfiguracaoDoHinario } from '../aplicacao/configuracaoDoHinario';
 import type { AberturasExternas, FonteDeHinos, TomDoCulto } from '../aplicacao/portas';
 import type { Hino } from '../dominio/tipos';
 
-export const fonteDeHinos: FonteDeHinos = {
-  lerHinos: () => obterHinos() as Hino[],
-};
+export function criarFonteDeHinos(config: ConfiguracaoDoHinario): FonteDeHinos {
+  return { lerHinos: () => config.lerHinos() };
+}
 
+/** O "tom do culto" já recebe o id com prefixo (ex.: "cc:123"), então é comum. */
 export const tomDoCultoDoApp: TomDoCulto = {
   passos: (idDoItem) => tomDoCulto(idDoItem),
 };
 
-export const aberturasExternas: AberturasExternas = {
-  partitura: abrirPartitura,
-  estatisticas: (titulo) => abrirEstatisticasDaMusica(titulo, 'Cantor Cristão'),
-};
+export function criarAberturasExternas(config: ConfiguracaoDoHinario): AberturasExternas {
+  return {
+    partitura: abrirPartitura,
+    estatisticas: (titulo: Hino['titulo']) => abrirEstatisticasDaMusica(titulo, config.nomeNasEstatisticas),
+  };
+}
