@@ -308,6 +308,110 @@ export function abrirPaginaDaColetanea(numero: number, livro: 'cc' | 'hcc'): voi
   }
 }
 
+/* ----------------------- Culto / Setlist (leitura) ---------------------- */
+
+/** Toda a configuração sincronizada do app (APP_CFG) — p/ enumerar setlists. */
+export function obterConfigCompleta(): Record<string, unknown> {
+  try {
+    return typeof APP_CFG !== 'undefined' && APP_CFG ? APP_CFG : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A playlist publicada antiga (DB.playlist), usada como reserva pelo setlist. */
+export function obterPlaylistLegada(): unknown {
+  try {
+    return (typeof DB !== 'undefined' && (DB as { playlist?: unknown })?.playlist) || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Um hino do HCC pelo número (para o nome/tom nos itens do setlist). */
+export function obterHinoHcc(numero: number): HinoHccBruto | null {
+  try {
+    const fn = (window as unknown as { hccHino?: (n: number) => HinoHccBruto }).hccHino;
+    return fn ? fn(numero) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Abre um item do setlist (hino/música) na tela correspondente (ainda antiga). */
+export function abrirItemDoSetlist(id: string, contexto?: string): void {
+  try {
+    (window as unknown as { abrirItem?: (id: string, ctx?: string) => void }).abrirItem?.(id, contexto);
+  } catch {
+    /* indisponível: ignora */
+  }
+}
+
+/** Os ids (cc:/hr:/hcc:/música) de um setlist (''=esta, 'prox', ou slx_/slq_). */
+export function obterItensDoSetlist(qual?: string): string[] {
+  try {
+    const fn = (window as unknown as { setlistDe?: (q?: string) => { itens?: string[] } | null }).setlistDe;
+    const sl = fn ? fn(qual) : null;
+    return sl && Array.isArray(sl.itens) ? sl.itens : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Projeta a letra de um item. O módulo do projetor React troca isto em window. */
+export function projetarItemDoCulto(id: string): void {
+  try {
+    (window as unknown as { projetar?: (id: string) => void }).projetar?.(id);
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Projeta todas as letras de um setlist em sequência. */
+export function projetarSetlistDoCulto(contexto: string): void {
+  try {
+    (window as unknown as { projetarSetlist?: (ctx: string) => void }).projetarSetlist?.(contexto);
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Abre o editor de setlist do ADM (ainda no app antigo). */
+export function montarSetlist(qual: string): void {
+  try {
+    (window as unknown as { modalPlaylist?: (q: string) => void }).modalPlaylist?.(qual);
+  } catch {
+    /* ignora */
+  }
+}
+
+/** Cria um setlist extra (ADM, app antigo). */
+export function criarSetlistNovo(): void {
+  try {
+    (window as unknown as { criarSetlistExtra?: () => void }).criarSetlistExtra?.();
+  } catch {
+    /* ignora */
+  }
+}
+
+/** Adiciona um evento ao setlist (ADM, app antigo). */
+export function novoEventoNoSetlist(contexto: string): void {
+  try {
+    (window as unknown as { plNovoEvento?: (c: string) => void }).plNovoEvento?.(contexto);
+  } catch {
+    /* ignora */
+  }
+}
+
+/** Compartilha o setlist como imagem (app antigo). */
+export function compartilharSetlist(): void {
+  try {
+    (window as unknown as { compartilharSetlist?: () => void }).compartilharSetlist?.();
+  } catch {
+    /* ignora */
+  }
+}
+
 /* ------------------------------- Arquivos ------------------------------- */
 
 export async function reduzirImagem(arquivo: Blob, lado = 1600, qualidade = 0.8): Promise<Blob> {

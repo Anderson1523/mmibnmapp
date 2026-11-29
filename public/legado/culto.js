@@ -262,6 +262,8 @@ function linhaItem(id,i,sl,ctx){
   else if(v) tom='Tom '+rotuloSemitom(v);
   return '<div class="song-row sl-item" onclick="abrirItem(\''+id+'\',\''+(ctx||'')+'\')"><span class="ord">'+(i+1)+'</span><div class="s-ic"><i>'+f.ic+'</i></div><div style="flex:1;min-width:0"><div class="s-nm">'+e(f.t)+'</div><div class="s-ar">'+e(f.s)+' '+disponivel(id)+'</div></div>'+(tom?'<span class="sl-tom">'+e(tom)+'</span>':'')+'</div>';
 }
+/* expostos p/ a validação cruzada do módulo React (Setlist) */
+window.__listaDe=listaDe; window.__infoSl=info; window.__existeSl=existe; window.__disponivelSl=disponivel;
 function cardSetlist(sl,titulo,ctx){
   ctx=ctx||'';
   return '<div class="card"><h3 class="ttl-sl">'+titulo+'</h3>'+sl.itens.map((id,i)=>linhaItem(id,i,sl,ctx)).join('')+
@@ -1045,6 +1047,7 @@ function slidesHarpa(n){ const h=(window.HARPA||[]).find(x=>x.n===+n); if(!h) re
   (h.partes||[]).forEach(p=>{ const ls=(p.linhas||[]).slice(); for(let i=0;i<ls.length;i+=6) out.push({txt:ls.slice(i,i+6).join('\n')}); });
   if(out.length===1) out.push({txt:'(letra não encontrada)'}); return out; }
 function slidesDe(id){ id=String(id); if(id.indexOf('hr:')===0) return slidesHarpa(+id.slice(3)); return id.indexOf('cc:')===0? slidesHino(+id.slice(3)) : slidesMusica(id); }
+window.__slidesDe=slidesDe; /* exposto p/ a validação cruzada do projetor React */
 let PJ=null;
 window.projetar=function(id){ abrirProjetor([{id,slides:slidesDe(id)}]); };
 window.projetarSetlist=function(ctx){ const q=(ctx&&ehSlExtra(ctx))? String(ctx) : (ctx==='prox'?'prox':''); const sl=setlist(q); if(!sl) return; abrirProjetor(sl.itens.map(id=>({id,slides:slidesDe(id)}))); };
