@@ -12,6 +12,8 @@ import { iniciarModuloCantadas } from './modulos/cantadas';
 import { iniciarModuloCantor } from './modulos/cantor';
 import { iniciarModuloHarpa } from './modulos/harpa';
 import { iniciarModuloHcc } from './modulos/hcc';
+import { iniciarModuloSetlist } from './modulos/setlist';
+import { iniciarModuloProjetor } from './modulos/projetor';
 
 iniciarModuloFinanceiro();
 iniciarModuloInventario();
@@ -28,3 +30,7 @@ iniciarModuloCantor();
 iniciarModuloHarpa();
 // HCC (Hinário para o Culto Cristão): cifra em texto livre, lista do Supabase.
 iniciarModuloHcc();
+// Culto (leitor): a tela do SETLIST (ver lista e eventos) e o Modo Projetor.
+// O editor/publicar do setlist e o tom do culto seguem no legado (fase de ADM).
+iniciarModuloProjetor();
+iniciarModuloSetlist();

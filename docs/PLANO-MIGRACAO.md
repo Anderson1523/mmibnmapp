@@ -133,13 +133,25 @@ Serve de modelo para todas as outras.
 
 ---
 
-## Etapa 9 — Culto / Setlist ⏳
-- **Arquivos:** `culto.js` (1388 linhas — a maior)
-- **Depende de:** etapas 6–8 (o setlist usa músicas dos três hinários) e a
-  etapa 2 (escala).
-- **Por que quase no fim:** é o coração do app no domingo (Modo Culto, projetor,
-  sincronização em tempo real). Só migrar quando as peças que ele usa já
-  estiverem estáveis em React.
+## Etapa 9 — Culto / Setlist 🔄 leitor feito · editor/ADM adiado
+- **Arquivos:** `culto.js` (seções 1 e 3; o resto segue no legado)
+- **Feito (leitor):** tela do SETLIST (`src/modulos/setlist/`) e Modo Projetor
+  (`src/modulos/projetor/`) em React.
+  - **Setlist:** modelo de dados portado como domínio puro (seleção por semana —
+    a tela real é a do `extras.js`, não a `ROTAS.playlist` crua — + reserva do
+    `culto.js`), validado contra o legado (42 comparações, 0 divergências).
+    Mostra a lista por semana e o detalhe com eventos, itens e tom do culto.
+  - **Projetor:** geração de slides portada e validada (Cantor 581/0, Harpa
+    640/0); overlay React em tela cheia substitui `window.projetar/
+    projetarSetlist`.
+- **Adiado p/ a fase de ADM (segue no legado, por design "leitor-primeiro"):**
+  montar/editar/publicar setlist, eventos (concluir/reordenar), virada
+  automática de semana, gravação no histórico, tom do culto (fixar), e a
+  sincronização em tempo real da publicação.
+- **Pendências:** abrir item do setlist ainda abre a tela ANTIGA do hino
+  (deep-link no React adiado); badge "você está escalado" (depende da escala).
+- **Verificado:** os três hinários + setlist + projetor juntos, tsc limpo,
+  160 testes, build OK, 0 pageerrors.
 
 ## Etapa 10 — Infraestrutura ⏳
 - **Arquivos:** `push.js`, `telegram.js`, `sync.js`, `seguranca.js`, `ajustes.js`,

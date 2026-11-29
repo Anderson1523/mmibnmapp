@@ -1,0 +1,13 @@
+/* As classes do SETLIST (slc, slc-at, slc-px, card, song-row, sl-item,
+   semana-badge, pl-evv, pl-tabs, sl-ok, sl-tom, mini-btn) vem do CSS que o
+   app antigo ja injeta na pagina, entao aqui nao precisamos repetir nada.
+   Este arquivo existe so para um ajuste pequeno de tema, se necessario. */
+.slc-ant {
+  margin-top: 8px;
+}
+.slc-ant > summary {
+  cursor: pointer;
+  color: var(--cor-texto-suave, #5b6b64);
+  font-weight: 700;
+  padding: 6px 2px;
+}
