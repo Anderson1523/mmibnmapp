@@ -827,6 +827,7 @@ window.detectarTom=function(txt){
 };
 function normTom(v){ const m=String(v||'').trim().match(/^([A-Ga-g])([#b]?)\s*(m|min|menor)?$/); if(!m) return ''; const r=m[1].toUpperCase()+m[2]; if(PC[r]===undefined) return ''; return r+(m[3]?'m':''); }
 function transpTom(tom,d){ const n=normTom(tom); if(!n) return ''; const menor=/m$/.test(n); const r=n.replace(/m$/,''); return NOMES_TOM[((PC[r]+d)%12+12)%12]+(menor?'m':''); }
+window.transpTom=transpTom; window.normTom=normTom; /* expostos p/ a ponte React (HCC) e validação */
 /* tons guardados (musicas.dados.tom) */
 let TONS={}; try{ TONS=JSON.parse(localStorage.getItem('ibnm_tons')||'{}')||{}; }catch(_){}
 async function carregaTons(){ try{ if(typeof sb==='undefined') return; const {data,error}=await sb.from('musicas').select('id,dados'); if(error) return;
@@ -981,6 +982,7 @@ function hccHino(n){ const r=(HCC_DB||{})[n]||{}, si=HCC_SITE[n]; const tx=r.tex
   return {n, titulo:r.titulo||(si?si[0].t:'Hino '+n), tom:normTom(r.tom)||(tx?detectarTom(tx):''), partes:[], texto:tx, site:!!si, hcc:true, youtube:r.youtube||''}; }
 window.hccHino=hccHino;
 function hccTodos(){ const ns=new Set([...Object.keys(HCC_SITE),...Object.keys(HCC_DB||{})].map(Number)); return [...ns].sort((a,b)=>a-b).map(hccHino); }
+window.hccCarrega=hccCarrega; window.hccTodos=hccTodos; /* expostos p/ a ponte React (HCC) */
 const hccFavs=()=>{ try{ return new Set(JSON.parse(localStorage.getItem('ibnm_hcc_fav')||'[]')); }catch(_){ return new Set(); } };
 window.hccFav=function(n,ev){ if(ev) ev.stopPropagation(); const f=hccFavs(); f.has(n)?f.delete(n):f.add(n); localStorage.setItem('ibnm_hcc_fav',JSON.stringify([...f])); const pg=document.querySelector('.hcc-page[data-n]'); if(pg) hccAbrir(n,true); else hccBuscar(_hccQ); };
 const hccFsVal=()=> +(localStorage.getItem('ibnm_hcc_fs')||20);

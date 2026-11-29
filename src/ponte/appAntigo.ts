@@ -252,6 +252,62 @@ export function abrirFerramentas(): void {
   }
 }
 
+/* -------------------- Outros hinários (Harpa e HCC) --------------------- */
+
+/** A lista de hinos da Harpa Cristã (window.HARPA) — mesma forma do Cantor. */
+export function obterHinosDaHarpa(): unknown[] {
+  try {
+    const lista = (window as unknown as { HARPA?: unknown[] }).HARPA;
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Links do YouTube da Harpa já sincronizados pelo app antigo (ibnm_hr_yt). */
+export function obterLinksDaHarpa(): Record<number, string> {
+  try {
+    return JSON.parse(localStorage.getItem('ibnm_hr_yt') || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+/** Um hino do HCC como o app antigo entrega (Supabase hcc_hinos + Coletânea). */
+export interface HinoHccBruto {
+  n: number;
+  titulo: string;
+  tom: string;
+  /** A cifra em texto livre (acorde em cima da letra); vazio se só houver PDF. */
+  texto: string;
+  /** Tem página de partitura (PDF) no site da Coletânea HCC. */
+  site: boolean;
+  youtube: string;
+}
+
+/** Carrega (Supabase + cache local) e devolve a lista completa do HCC. */
+export async function carregarListaHcc(): Promise<HinoHccBruto[]> {
+  const app = window as unknown as {
+    hccCarrega?: (forca?: boolean) => Promise<unknown>;
+    hccTodos?: () => HinoHccBruto[];
+  };
+  try {
+    if (app.hccCarrega) await app.hccCarrega();
+    return app.hccTodos ? app.hccTodos() : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Abre a página (PDF) de um hino no site da Coletânea (HCC ou Cantor). */
+export function abrirPaginaDaColetanea(numero: number, livro: 'cc' | 'hcc'): void {
+  try {
+    (window as unknown as { abrirSiteHino?: (l: string, n: number) => void }).abrirSiteHino?.(livro, numero);
+  } catch {
+    /* indisponível: ignora */
+  }
+}
+
 /* ------------------------------- Arquivos ------------------------------- */
 
 export async function reduzirImagem(arquivo: Blob, lado = 1600, qualidade = 0.8): Promise<Blob> {
