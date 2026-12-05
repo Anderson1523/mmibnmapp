@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { disponibilidadeDoItem, infoDoItem, itemExiste } from './itens';
+import { disponibilidadeDoItem, infoDoItem, itemExiste, numeroDoItem, prefixoDoItem } from './itens';
 import type { LeituraDoCulto } from './tipos';
 
 const leitura: LeituraDoCulto = {
@@ -25,6 +25,21 @@ describe('infoDoItem', () => {
   it('monta a música, e marca removida quando não existe', () => {
     expect(infoDoItem('m1', leitura)).toMatchObject({ hino: false, ic: '🎵', t: 'Grande É', s: 'Fulano' });
     expect(infoDoItem('sumiu', leitura).t).toBe('(música removida)');
+  });
+});
+
+describe('prefixoDoItem e numeroDoItem', () => {
+  it('extrai o prefixo e o número dos hinos', () => {
+    expect(prefixoDoItem('cc:214')).toBe('cc');
+    expect(prefixoDoItem('hr:5')).toBe('hr');
+    expect(prefixoDoItem('hcc:9')).toBe('hcc');
+    expect(numeroDoItem('cc:214')).toBe(214);
+    expect(numeroDoItem('hr:5')).toBe(5);
+    expect(numeroDoItem('hcc:9')).toBe(9);
+  });
+  it('trata música do cadastro como não-hino', () => {
+    expect(prefixoDoItem('m1')).toBe('');
+    expect(Number.isNaN(numeroDoItem('m1'))).toBe(true);
   });
 });
 

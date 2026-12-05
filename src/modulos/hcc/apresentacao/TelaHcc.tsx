@@ -14,19 +14,20 @@ import { lerFavoritos, lerTamanhoDaLetra, salvarFavoritos, salvarTamanhoDaLetra 
 import { ListaHcc } from './componentes/ListaHcc';
 import { HinoHccView } from './componentes/HinoHccView';
 import { usarDadosDoHcc } from './ganchos/usarDadosDoHcc';
+import { aberturaDoHcc } from './aberturaDoHcc';
 import './hcc.css';
-
-/** Guarda a busca e o hino aberto fora do componente (o menu não zera). */
-const lembranca: { busca: string; hinoAberto: number | null } = { busca: '', hinoAberto: null };
 
 function limitarTamanho(tamanho: number): number {
   return Math.min(34, Math.max(14, tamanho));
 }
 
 function ConteudoDaTela({ casos }: { casos: CasosDeUsoDoHcc }) {
+  // A memória (busca + hino aberto) fica fora do componente (o menu não zera)
+  // e permite abrir um hino vindo de fora (ex.: um item do Setlist).
+  const memoria = aberturaDoHcc.memoria;
   const { hinos, carregando } = usarDadosDoHcc(casos);
-  const [busca, setBusca] = useState(lembranca.busca);
-  const [hinoAberto, setHinoAberto] = useState<number | null>(lembranca.hinoAberto);
+  const [busca, setBusca] = useState(memoria.busca);
+  const [hinoAberto, setHinoAberto] = useState<number | null>(memoria.itemAberto);
   const [favoritos, setFavoritos] = useState<Set<number>>(lerFavoritos);
   const [tamanhoDaLetra, setTamanhoDaLetra] = useState<number>(lerTamanhoDaLetra);
 
@@ -36,17 +37,21 @@ function ConteudoDaTela({ casos }: { casos: CasosDeUsoDoHcc }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hinoAberto]);
 
+  // Deixa esta tela montada "abrível de fora" (ex.: um item do Setlist).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => aberturaDoHcc.conectar(abrir), []);
+
   function abrir(numero: number) {
-    lembranca.hinoAberto = numero;
+    memoria.itemAberto = numero;
     setHinoAberto(numero);
     window.scrollTo(0, 0);
   }
   function voltar() {
-    lembranca.hinoAberto = null;
+    memoria.itemAberto = null;
     setHinoAberto(null);
   }
   function mudarBusca(valor: string) {
-    lembranca.busca = valor;
+    memoria.busca = valor;
     setBusca(valor);
   }
   function alternarFavorito(n: number) {

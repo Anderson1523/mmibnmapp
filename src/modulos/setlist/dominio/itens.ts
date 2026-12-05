@@ -17,6 +17,20 @@ export function ehHcc(id: string): boolean {
   return String(id).indexOf('hcc:') === 0;
 }
 
+/** O prefixo de culto do id (cc/hr/hcc) ou '' quando é música do cadastro. */
+export function prefixoDoItem(id: string): 'cc' | 'hr' | 'hcc' | '' {
+  if (ehCantor(id)) return 'cc';
+  if (ehHarpa(id)) return 'hr';
+  if (ehHcc(id)) return 'hcc';
+  return '';
+}
+
+/** O número do hino no id (cc:214 → 214). NaN quando não é hino. */
+export function numeroDoItem(id: string): number {
+  const prefixo = prefixoDoItem(id);
+  return prefixo ? Number(String(id).slice(prefixo.length + 1)) : NaN;
+}
+
 /** O item existe de fato (hino/música cadastrada)? */
 export function itemExiste(id: string, leitura: LeituraDoCulto): boolean {
   id = String(id);

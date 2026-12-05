@@ -7,11 +7,13 @@
  * `src/modulos/harpa`). O cantor.js antigo segue carregado por enquanto
  * (edição de cifra etc.), até a etapa de ADM.
  */
-import { obterHinos } from '@/ponte/appAntigo';
+import { irParaPagina, obterHinos } from '@/ponte/appAntigo';
 import { registrarTela } from '@/ponte/registrarTela';
+import { registrarLeitorDeHino } from '@/ponte/leitorDeHinos';
 import type { ConfiguracaoDoHinario } from './aplicacao/configuracaoDoHinario';
 import type { Hino } from './dominio/tipos';
 import { TelaCantor } from './apresentacao/TelaCantor';
+import { aberturaDoHinario } from './apresentacao/aberturaDoHinario';
 import { montarHinario } from './montagem';
 
 export const CONFIG_CANTOR: ConfiguracaoDoHinario = {
@@ -31,4 +33,9 @@ export const CONFIG_CANTOR: ConfiguracaoDoHinario = {
 export function iniciarModuloCantor(): void {
   const casosDeUso = montarHinario(CONFIG_CANTOR);
   registrarTela(CONFIG_CANTOR.rota, () => <TelaCantor casosDeUso={casosDeUso} configuracao={CONFIG_CANTOR} />);
+  // Abrir um hino do Cantor (ex.: um item do Setlist) no leitor React.
+  registrarLeitorDeHino(CONFIG_CANTOR.prefixoDoCulto, (numero) => {
+    aberturaDoHinario(CONFIG_CANTOR.rota).pedirAbrir(numero);
+    irParaPagina(CONFIG_CANTOR.rota);
+  });
 }

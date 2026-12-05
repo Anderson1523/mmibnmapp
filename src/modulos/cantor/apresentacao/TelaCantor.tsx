@@ -18,29 +18,19 @@ import { ListaDeHinos } from './componentes/ListaDeHinos';
 import { HinoView } from './componentes/HinoView';
 import { ProvedorDoCantor, usarCantor } from './contexto';
 import { usarDadosDoCantor } from './ganchos/usarDadosDoCantor';
-
-/**
- * Guarda a busca e o hino aberto fora do componente (o menu não zera).
- * É POR HINÁRIO (uma lembrança para o Cantor, outra para a Harpa…), senão
- * abrir um hino num hinário vazaria para o outro.
- */
-interface Lembranca {
-  busca: string;
-  hinoAberto: number | null;
-}
-const lembrancasPorHinario: Record<string, Lembranca> = {};
-function lembrancaDoHinario(rota: string): Lembranca {
-  return (lembrancasPorHinario[rota] ??= { busca: '', hinoAberto: null });
-}
+import { aberturaDoHinario } from './aberturaDoHinario';
 
 function ConteudoDaTela({ configuracao }: { configuracao: ConfiguracaoDoHinario }) {
-  const lembranca = lembrancaDoHinario(configuracao.rota);
+  // A memória (busca + hino aberto) fica fora do componente e é POR HINÁRIO,
+  // para o menu não zerar e para um hino não vazar do Cantor para a Harpa.
+  const abertura = aberturaDoHinario(configuracao.rota);
+  const memoria = abertura.memoria;
   const casos = usarCantor();
   const dados = usarDadosDoCantor();
   const ehAdmin = casos.ehAdmin();
 
-  const [busca, setBusca] = useState(lembranca.busca);
-  const [hinoAberto, setHinoAberto] = useState<number | null>(lembranca.hinoAberto);
+  const [busca, setBusca] = useState(memoria.busca);
+  const [hinoAberto, setHinoAberto] = useState<number | null>(memoria.itemAberto);
 
   // O "voltar" do celular, com um hino aberto, retorna à lista.
   useEffect(() => {
@@ -49,17 +39,21 @@ function ConteudoDaTela({ configuracao }: { configuracao: ConfiguracaoDoHinario 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hinoAberto]);
 
+  // Deixa esta tela montada "abrível de fora" (ex.: um item do Setlist).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => abertura.conectar(abrir), []);
+
   function abrir(numero: number) {
-    lembranca.hinoAberto = numero;
+    memoria.itemAberto = numero;
     setHinoAberto(numero);
     window.scrollTo(0, 0);
   }
   function voltar() {
-    lembranca.hinoAberto = null;
+    memoria.itemAberto = null;
     setHinoAberto(null);
   }
   function mudarBusca(valor: string) {
-    lembranca.busca = valor;
+    memoria.busca = valor;
     setBusca(valor);
   }
 

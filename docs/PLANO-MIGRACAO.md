@@ -128,8 +128,9 @@ Serve de modelo para todas as outras.
 - **Verificado:** Cantor/Harpa/HCC ligados juntos, transpõem sem crash, 137
   testes, tsc e build OK.
 - **Adiado p/ a fase de ADM:** editar cifra, "Enviar para SETLIST", ao vivo,
-  compartilhar/WhatsApp, link do YouTube, e religar `window.hccAbrir` ao React
-  (o Culto/Setlist ainda abre o HCC pelo legado — some na Etapa 9).
+  compartilhar/WhatsApp, link do YouTube. O **Setlist** já abre o HCC (e o
+  Cantor/Harpa) no leitor React (ver Etapa 9); as outras entradas legadas
+  (`window.hccAbrir` em notificações, busca, tour) seguem no legado por ora.
 
 ---
 
@@ -148,8 +149,15 @@ Serve de modelo para todas as outras.
   montar/editar/publicar setlist, eventos (concluir/reordenar), virada
   automática de semana, gravação no histórico, tom do culto (fixar), e a
   sincronização em tempo real da publicação.
-- **Pendências:** abrir item do setlist ainda abre a tela ANTIGA do hino
-  (deep-link no React adiado); badge "você está escalado" (depende da escala).
+- **Deep-link do item (feito):** clicar num hino do setlist (cc:/hr:/hcc:)
+  abre o LEITOR REACT do hino, não mais a tela antiga. Um registro na ponte
+  (`src/ponte/leitorDeHinos.ts`) junta os três hinários por prefixo; a abertura
+  "de fora" usa a memória de tela compartilhada
+  (`src/compartilhado/apresentacao/memoriaDeTela.ts`). Música do cadastro (sem
+  prefixo) segue no legado (ainda não há leitor React de música). A barra do
+  culto dentro do hino (navegar ◀▶ pelo setlist, 📺 projetar, 📌 fixar tom)
+  fica para a fase de ADM.
+- **Pendências:** badge "você está escalado" (depende da escala).
 - **Verificado:** os três hinários + setlist + projetor juntos, tsc limpo,
   160 testes, build OK, 0 pageerrors.
 

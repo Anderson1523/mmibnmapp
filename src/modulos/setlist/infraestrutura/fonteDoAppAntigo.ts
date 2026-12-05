@@ -17,7 +17,9 @@ import {
   projetarSetlistDoCulto,
   listarMusicasDoApp,
 } from '@/ponte/appAntigo';
+import { abrirHinoNoLeitorReact } from '@/ponte/leitorDeHinos';
 import type { AcoesDoCulto } from '../aplicacao/casosDeUsoDoSetlist';
+import { numeroDoItem, prefixoDoItem } from '../dominio/itens';
 import type { HinoResumo, LeituraDoCulto, MusicaResumo, PlaylistLegada } from '../dominio/tipos';
 
 function acharHino(lista: unknown[], n: number): HinoResumo | null {
@@ -39,7 +41,14 @@ export const leituraDoAppAntigo: LeituraDoCulto = {
 
 export const acoesDoAppAntigo: AcoesDoCulto = {
   ehAdmin: () => ehAdministrador(),
-  abrirItem: (id, contexto) => abrirItemDoSetlist(id, contexto),
+  // Hinos (cc/hr/hcc) abrem no LEITOR REACT; música do cadastro segue no legado
+  // (ainda não há leitor React de música). A barra do culto no hino — navegar
+  // pelo setlist, projetar, fixar tom — fica para a fase de ADM.
+  abrirItem: (id, contexto) => {
+    const numero = numeroDoItem(id);
+    if (Number.isFinite(numero) && abrirHinoNoLeitorReact(prefixoDoItem(id), numero)) return;
+    abrirItemDoSetlist(id, contexto);
+  },
   projetarSetlist: (contexto) => projetarSetlistDoCulto(contexto),
   compartilhar: () => compartilharSetlist(),
   montar: (qual) => montarSetlist(qual),
