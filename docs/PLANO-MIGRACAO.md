@@ -161,17 +161,38 @@ Serve de modelo para todas as outras.
 - **Verificado:** os três hinários + setlist + projetor juntos, tsc limpo,
   160 testes, build OK, 0 pageerrors.
 
-## Etapa 10 — Infraestrutura ⏳
-- **Arquivos:** `push.js`, `telegram.js`, `sync.js`, `seguranca.js`, `ajustes.js`,
-  `cores.js`, `tour.js`, `temp-acervo.js`, `sw.js`
-- **O que entrega:** notificações, sincronização offline, segurança e ajustes
-  passam para `src/`. O service worker vira `vite-plugin-pwa` (acaba o controle
-  de versão de cache na mão).
-- **Observação:** pode ser adiantada em partes se algo travar antes.
+## Etapa 10 — Infraestrutura 🔄 service worker (PWA) feito · resto → Etapa 11
+Ao abrir a etapa vimos que quase tudo aqui está **preso à casca legada** e, na
+prática, pertence à Etapa 11 (ou à fase de ADM). Só o service worker é separável
+agora — e era o item que mais pesava ("controle de versão de cache na mão").
+
+- **Feito — Service worker / PWA (`sw.js` removido):** o SW agora nasce de
+  `src/sw.ts` (TypeScript), compilado por `scripts/build-sw.mjs` e ligado no
+  `src/main.tsx` com o `workbox-window`. O **precache é automático**: cada build
+  lista o que gerou com uma revisão (md5) — acabou bumpar `CACHE`/`CORE` no
+  `sw.js` e a versão de cache no `index.html` (o `APP_V` fica só como rótulo de
+  versão para a tela). Mantidos: o **Web Push** (mesmo contrato do `push.js`) e
+  os caches próprios de fotos/partituras/intros. O registro manual antigo no
+  `index.html` foi neutralizado.
+  - **Nota de build (Windows):** o esperado era `vite-plugin-pwa`, mas nesta
+    máquina a política de Controle de Aplicativo bloqueia o binário nativo do
+    rollup quando ele é recarregado num processo separado (o build do SW). Por
+    isso o SW é empacotado com **esbuild** (subprocesso próprio, sem bloqueio) e
+    o manifesto é injetado à mão — mesmo resultado, sem o nested-build do rollup.
+    `vite-plugin-pwa`/`workbox-build` ficaram instalados mas **não usados** (dá
+    pra podar depois).
+- **Reclassificado → Etapa 11 (casca):** `seguranca.js` (precisa rodar antes do
+  Supabase e envelopa o `sb`), `sync.js` (patcha `sb.from`, mexe em `DB`/`APP_CFG`
+  e ~20 globais), e os remendos de UI `cores.js`, `ajustes.js`, `tour.js`.
+- **Reclassificado → fase de ADM:** `telegram.js` (não é infra — é importar
+  cifra via Telegram, mexe no editor de cifra dos hinários).
+- **Já removido antes:** `temp-acervo.js` (na Etapa 4).
 
 ## Etapa 11 — Casca do app + React Router ⏳
 - **Arquivos:** os scripts embutidos no `index.html` (login, menu lateral,
-  perfil, Painel do ADM, botão voltar) e o que sobrar de `extras.js` / `melhorias.js`.
+  perfil, Painel do ADM, botão voltar), o que sobrar de `extras.js` /
+  `melhorias.js`, e a infra presa à casca reclassificada da Etapa 10:
+  `seguranca.js`, `sync.js`, `cores.js`, `ajustes.js`, `tour.js`.
 - **O que entrega:** o app inteiro em React. Entra o **React Router** no lugar
   do `go()` antigo; a pasta `src/ponte/` e toda a `public/legado/` são **apagadas**.
 - **Pronto quando:** `index.html` ficar só com o "esqueleto" (o `<div>` raiz e

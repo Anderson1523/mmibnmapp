@@ -177,12 +177,16 @@ são lançadas como erro e a tela mostra `Erro: ...`.
 | Cifras / Tom / Vozes | `cifras.js`, `tom-audio.js`, `dsp_core.js`, `vozes.js` | ⏳ |
 | Extras (vários remendos) | `extras.js` | ⏳ se desfaz conforme as telas migram |
 | Login, menu, perfil, admin | `index.html` (scripts embutidos) | ⏳ por último, junto com o React Router |
-| Notificações / Push / Telegram | `push.js`, `telegram.js` | ⏳ |
-| Sincronização / offline | `sync.js`, `sw.js` | ⏳ |
+| Notificações / Push / Telegram | `push.js`, `telegram.js` | ⏳ (Telegram → fase de ADM) |
+| Sincronização / offline | `sync.js`, `sw.js` | 🔄 service worker em `src/sw.ts` (PWA); `sync.js` → Etapa 11 |
 
 ## 9. Antes de publicar uma versão
 
-- Suba a versão em `index.html` (`APP_V`) e em `public/sw.js` (`CACHE`),
-  para os celulares baixarem o app novo.
-- Se um arquivo antigo mudou de nome ou foi apagado, atualize a lista `CORE`
-  em `public/sw.js`.
+- O cache do service worker é **automático**: o `scripts/build-sw.mjs` lista o
+  que o build gerou com uma revisão por arquivo, então **não há mais `CACHE`
+  nem lista `CORE` para atualizar na mão**. Os celulares recebem a versão nova
+  sozinhos (o SW se atualiza e a página recarrega uma vez).
+- O `APP_V` no `index.html` continua, mas agora é só um **rótulo de versão**
+  para mostrar na tela (perfil / "sobre"); não controla mais o cache.
+- O service worker é `src/sw.ts` (não mais `public/sw.js`). Ao mudar as regras
+  de cache ou o Web Push, edite lá.

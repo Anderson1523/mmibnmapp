@@ -2533,7 +2533,7 @@ window.addEventListener('focus',sincronismoAgora);
 setInterval(function(){ if(!document.hidden) sincronismoAgora(); },300000);
 
 const _iniPrev=iniciarApp;
-iniciarApp=function(){ _iniPrev(); try{ registrarSW(); atualizaBannerVivo(); aplicarAoVivo(true); }catch(e){} };
+iniciarApp=function(){ _iniPrev(); try{ /* registrarSW() agora via vite-plugin-pwa (src/main.tsx) */ atualizaBannerVivo(); aplicarAoVivo(true); }catch(e){} };
 
 const _badgePrev=atualizaBadge;
 atualizaBadge=function(){ _badgePrev();

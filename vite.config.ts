@@ -8,8 +8,12 @@ import { fileURLToPath } from 'node:url';
  *
  * base: './'  → os caminhos ficam relativos, então o app funciona tanto em
  *               https://usuario.github.io/mmibnmapp/ quanto em localhost.
- * public/     → tudo que está lá (código antigo, ícones, sw.js) é copiado
- *               sem alteração para o site final.
+ * public/     → tudo que está lá (código antigo, ícones) é copiado sem
+ *               alteração para o site final.
+ *
+ * O service worker (PWA) NÃO é feito aqui: ele é compilado depois do build,
+ * por `scripts/build-sw.mjs` (esbuild + workbox-build). Ver o comentário
+ * naquele arquivo para o porquê de não usar o nested-build do vite-plugin-pwa.
  */
 export default defineConfig({
   base: './',

@@ -14,6 +14,19 @@ import { iniciarModuloHarpa } from './modulos/harpa';
 import { iniciarModuloHcc } from './modulos/hcc';
 import { iniciarModuloSetlist } from './modulos/setlist';
 import { iniciarModuloProjetor } from './modulos/projetor';
+import { Workbox } from 'workbox-window';
+
+// Service worker (cache offline + Web Push), compilado por scripts/build-sw.mjs.
+// Quando um deploy novo assume o controle, recarrega UMA vez para pegar a versão
+// nova — mas não na primeira visita (quando ainda não havia SW controlando).
+if ('serviceWorker' in navigator) {
+  const jaControlado = !!navigator.serviceWorker.controller;
+  const wb = new Workbox(`${import.meta.env.BASE_URL}sw.js`);
+  wb.addEventListener('controlling', () => {
+    if (jaControlado) window.location.reload();
+  });
+  void wb.register();
+}
 
 iniciarModuloFinanceiro();
 iniciarModuloInventario();
