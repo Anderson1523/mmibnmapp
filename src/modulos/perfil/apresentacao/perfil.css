@@ -1,0 +1,8 @@
+/*
+ * PERFIL (React) — a tela reaproveita as classes visuais da casca antiga
+ * (.card, .perfil-top, .perfil-foto, .perfil-nome, .foto-acts, .info-row,
+ * .pill, .fs-prev, .fs-slider, .fs-row, .mini-btn, .page-ttl, .admin-tag),
+ * todas definidas no estilo global do index.html. Por isso aqui não há
+ * nada a redefinir; este arquivo existe só para manter o padrão dos módulos
+ * e receber ajustes futuros quando a casca sair do legado.
+ */

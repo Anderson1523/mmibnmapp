@@ -34,6 +34,8 @@ declare let DB: { usuarios?: UsuarioDoApp[]; musicas?: MusicaDoApp[] } | undefin
 declare const MUSICAS_CANTADAS: unknown[] | undefined;
 declare const HINOS: unknown[] | undefined;
 declare const ROTAS: Record<string, (argumento?: string) => string>;
+declare const AVATAR_PADRAO: string | undefined;
+declare const APP_V: string | undefined;
 
 /** Funções que o app antigo pendura em `window`. */
 interface FuncoesDoAppAntigo {
@@ -60,6 +62,14 @@ interface FuncoesDoAppAntigo {
     pastaNoDrive: string,
   ) => Promise<{ url: string; drive: string }>;
   __secAtual?: string;
+  /* --- Casca / Perfil (ainda no app antigo) --- */
+  montaMenu?: () => void;
+  filaEnvia?: (acao: string, argumentos: unknown[]) => void;
+  appFontScale?: () => number;
+  setAppFont?: (valor: number) => void;
+  pedirPermissaoNotif?: () => void;
+  modalTrocarSenha?: () => void;
+  atualizarAgora?: () => void;
 }
 
 function appAntigo(): FuncoesDoAppAntigo {
@@ -523,4 +533,122 @@ export function enviarAoDrive(
 /** A tabela de páginas do app antigo: nome da página → função que desenha. */
 export function obterTabelaDeRotas(): Record<string, (argumento?: string) => string> | null {
   return typeof ROTAS !== 'undefined' ? ROTAS : null;
+}
+
+/* ----------------------------- Perfil / casca --------------------------- */
+
+/** Redesenha o menu lateral do app antigo (nome e foto do usuário). */
+export function reconstruirMenu(): void {
+  try {
+    appAntigo().montaMenu?.();
+  } catch {
+    /* menu indisponível: ignora */
+  }
+}
+
+/** Guarda uma mutação na fila offline do app (reenvia quando voltar a rede). */
+export function enfileirarMutacao(acao: string, argumentos: unknown[]): void {
+  try {
+    appAntigo().filaEnvia?.(acao, argumentos);
+  } catch {
+    /* fila indisponível: ignora */
+  }
+}
+
+/** Troca a foto que aparece no topo (cabeçalho) do app antigo. */
+export function definirAvatarNoTopo(endereco: string): void {
+  const img = document.getElementById('topAvatar') as HTMLImageElement | null;
+  if (img) img.src = endereco;
+}
+
+/** A foto padrão (silhueta) usada quando o usuário não tem foto. */
+export function avatarPadrao(): string {
+  try {
+    return typeof AVATAR_PADRAO !== 'undefined' && AVATAR_PADRAO ? AVATAR_PADRAO : '';
+  } catch {
+    return '';
+  }
+}
+
+/** O app está no modo escuro? */
+export function temaEscuroAtivo(): boolean {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
+/** Alterna entre o modo claro e o escuro (e lembra a escolha). */
+export function alternarTemaEscuro(): void {
+  const escuro = temaEscuroAtivo();
+  try {
+    if (escuro) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('ibnm_tema', 'claro');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('ibnm_tema', 'dark');
+    }
+  } catch {
+    /* sem localStorage: ao menos a troca visual vale nesta sessão */
+  }
+}
+
+/** Tamanho atual da letra do app, em porcentagem (100 a 150). */
+export function escalaDaFonte(): number {
+  try {
+    const ler = appAntigo().appFontScale;
+    if (ler) return ler();
+    const valor = parseInt(localStorage.getItem('ibnm_fscale') || '100', 10);
+    return Number.isFinite(valor) ? Math.min(150, Math.max(100, valor)) : 100;
+  } catch {
+    return 100;
+  }
+}
+
+/** Define o tamanho da letra do app (aplica em todas as telas e lembra). */
+export function definirEscalaDaFonte(valor: number): void {
+  try {
+    appAntigo().setAppFont?.(valor);
+  } catch {
+    /* indisponível: ignora */
+  }
+}
+
+/** Estado da permissão de notificações do navegador neste aparelho. */
+export function permissaoDeNotificacao(): NotificationPermission | 'unsupported' {
+  return 'Notification' in window ? Notification.permission : 'unsupported';
+}
+
+/** Pede a permissão de notificações (e assina o push) via app antigo. */
+export function pedirPermissaoDeNotificacao(): void {
+  try {
+    appAntigo().pedirPermissaoNotif?.();
+  } catch {
+    /* indisponível: ignora */
+  }
+}
+
+/** Abre a janela de troca de senha do app antigo (login/segurança). */
+export function abrirTrocaDeSenha(): void {
+  try {
+    appAntigo().modalTrocarSenha?.();
+  } catch {
+    /* indisponível: ignora */
+  }
+}
+
+/** O rótulo da versão do app (APP_V) para mostrar na tela. */
+export function versaoDoApp(): string {
+  try {
+    return typeof APP_V !== 'undefined' && APP_V ? String(APP_V) : '';
+  } catch {
+    return '';
+  }
+}
+
+/** Força a atualização do app (limpa cache e recarrega) via app antigo. */
+export function atualizarAppAgora(): void {
+  try {
+    appAntigo().atualizarAgora?.();
+  } catch {
+    /* indisponível: ignora */
+  }
 }

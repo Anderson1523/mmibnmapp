@@ -14,6 +14,7 @@ import { iniciarModuloHarpa } from './modulos/harpa';
 import { iniciarModuloHcc } from './modulos/hcc';
 import { iniciarModuloSetlist } from './modulos/setlist';
 import { iniciarModuloProjetor } from './modulos/projetor';
+import { iniciarModuloPerfil } from './modulos/perfil';
 import { Workbox } from 'workbox-window';
 
 // Service worker (cache offline + Web Push), compilado por scripts/build-sw.mjs.
@@ -47,3 +48,7 @@ iniciarModuloHcc();
 // O editor/publicar do setlist e o tom do culto seguem no legado (fase de ADM).
 iniciarModuloProjetor();
 iniciarModuloSetlist();
+// Perfil (Etapa 11 — casca): foto, dados/função, tamanho da letra, modo escuro,
+// notificações e versão em React. A troca de senha abre a janela do app antigo
+// (login/segurança seguem no legado até a casca inteira migrar).
+iniciarModuloPerfil();

@@ -188,11 +188,22 @@ agora — e era o item que mais pesava ("controle de versão de cache na mão").
   cifra via Telegram, mexe no editor de cifra dos hinários).
 - **Já removido antes:** `temp-acervo.js` (na Etapa 4).
 
-## Etapa 11 — Casca do app + React Router ⏳
+## Etapa 11 — Casca do app + React Router 🔄 Perfil feito
 - **Arquivos:** os scripts embutidos no `index.html` (login, menu lateral,
   perfil, Painel do ADM, botão voltar), o que sobrar de `extras.js` /
   `melhorias.js`, e a infra presa à casca reclassificada da Etapa 10:
   `seguranca.js`, `sync.js`, `cores.js`, `ajustes.js`, `tour.js`.
+- **1ª fatia (feita) — Perfil:** `src/modulos/perfil/` em React (foto no
+  Supabase, editar dados/função, tamanho da letra, modo escuro, permissão de
+  notificação e card de versão). Reaproveita as classes visuais da casca
+  (`.card`, `.perfil-*`, `.fs-*`) para ficar idêntico. A ponte ganhou os
+  serviços da casca (tema, fonte, menu, avatar, versão, atualizar) e a troca de
+  senha **ainda abre a janela antiga** (login/segurança seguem no legado). O
+  `ROTAS.perfil` antigo e seus remendos (`push.js`/`ajustes.js`) viram código
+  morto — removidos só na limpeza final da casca.
+- **Próximas fatias:** menu lateral, login, Painel do ADM, botão voltar e, por
+  fim, o **React Router** no lugar do `go()` (quando `src/ponte/` e
+  `public/legado/` forem apagados).
 - **O que entrega:** o app inteiro em React. Entra o **React Router** no lugar
   do `go()` antigo; a pasta `src/ponte/` e toda a `public/legado/` são **apagadas**.
 - **Pronto quando:** `index.html` ficar só com o "esqueleto" (o `<div>` raiz e

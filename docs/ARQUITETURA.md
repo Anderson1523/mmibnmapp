@@ -176,7 +176,8 @@ são lançadas como erro e a tela mostra `Erro: ...`.
 | Culto / Setlist | `culto.js` | ⏳ |
 | Cifras / Tom / Vozes | `cifras.js`, `tom-audio.js`, `dsp_core.js`, `vozes.js` | ⏳ |
 | Extras (vários remendos) | `extras.js` | ⏳ se desfaz conforme as telas migram |
-| Login, menu, perfil, admin | `index.html` (scripts embutidos) | ⏳ por último, junto com o React Router |
+| Perfil | `index.html` (scripts embutidos) | ✅ Migrado (foto, dados/função, tamanho da letra, modo escuro, notificações, versão; troca de senha ainda abre a janela antiga) |
+| Login, menu, admin | `index.html` (scripts embutidos) | ⏳ por último, junto com o React Router |
 | Notificações / Push / Telegram | `push.js`, `telegram.js` | ⏳ (Telegram → fase de ADM) |
 | Sincronização / offline | `sync.js`, `sw.js` | 🔄 service worker em `src/sw.ts` (PWA); `sync.js` → Etapa 11 |
 
