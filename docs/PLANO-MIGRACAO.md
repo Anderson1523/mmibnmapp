@@ -168,6 +168,24 @@ Serve de modelo para todas as outras.
   `index.html`, a capa do v2feats (presença/confirmações), a do `escala.js`
   (cartões/tabela) e a do `extras.js` (escala inteligente).
 
+## Início ✅
+- **Módulo:** `src/modulos/inicio/` (rota `inicio`, a primeira tela).
+- **O que entregou:** saudação, destaque "SETLIST · ESTA SEMANA" (datas,
+  YouTube, tema/texto base; "Ainda não publicado" / "⏳ Atualizando…"),
+  aniversariante do dia (com "Dar parabéns" no WhatsApp), atalhos, "você
+  está na escala desta semana", ordem dos eventos da semana e o cartão do
+  SETLIST da próxima semana ("já pode ensaiar!" para quem está escalado).
+- **Reaproveita:** o `CartaoDoSetlist` e os casos de uso do módulo SETLIST
+  (ganharam `temAlgumSetlist`, `datas` e `pedirAbrirSetlist`) e o domínio da
+  Escala (`funcoesDoUsuarioNaSemana`, `funcoesDoUsuarioNoPeriodo`).
+- **Abertura:** o app antigo desenha o Início antes do React carregar; o
+  módulo redesenha uma vez se o Início antigo ainda estiver na tela.
+- **Código morto (apagar na limpeza da casca):** `ROTAS.inicio` do
+  `index.html` e as capas em `culto.js`, `avisos.js` (aniversário) e
+  `extras.js` (seções 43 e 45).
+- **Segue no legado:** os avisos automáticos (aniversário, resumo semanal),
+  que rodam em segundo plano no `avisos.js`.
+
 ---
 
 ## Etapa 9 — Culto / Setlist 🔄 leitor feito · editor/ADM adiado

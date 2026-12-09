@@ -977,3 +977,18 @@ export function formatarNomeProprio(nome: string): string {
     return nome;
   }
 }
+
+/* -------------------------------- Início -------------------------------- */
+
+/**
+ * A configuração da nuvem (APP_CFG, onde moram os setlists) já chegou? Na 1ª
+ * abertura ela demora um pouco; o Início mostra "Atualizando…" enquanto isso.
+ */
+export function configuracaoCarregada(): boolean {
+  try {
+    if ((window as unknown as { __cfgOk?: unknown }).__cfgOk) return true;
+    return typeof APP_CFG !== 'undefined' && !!APP_CFG && Object.keys(APP_CFG).length > 0;
+  } catch {
+    return false;
+  }
+}

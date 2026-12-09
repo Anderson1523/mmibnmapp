@@ -4,7 +4,7 @@
  * moram no app antigo (abrir item, projetar, e o editor de ADM).
  */
 import { disponibilidadeDoItem, infoDoItem } from '../dominio/itens';
-import { escolherSetlist, listarSetlistsPorSemana, type SetlistComData } from '../dominio/setlist';
+import { datasDoSetlist, escolherSetlist, listarSetlistsPorSemana, todosOsSetlists, type SetlistComData } from '../dominio/setlist';
 import type { InfoDoItem, LeituraDoCulto, Setlist } from '../dominio/tipos';
 
 /** Ações do culto que seguem no app antigo (abrir, projetar, editor de ADM). */
@@ -28,6 +28,10 @@ export interface SetlistsPorSemana {
 export interface CasosDeUsoDoSetlist {
   obterSetlist(qual?: string): Setlist | null;
   listarPorSemana(): SetlistsPorSemana;
+  /** Existe algum setlist com data (nos novos formatos)? */
+  temAlgumSetlist(): boolean;
+  /** 1ª e última data do setlist (dos eventos, ou início/fim). */
+  datas(setlist: Setlist): [string, string];
   info(id: string): InfoDoItem;
   disponibilidade(id: string): string[];
   acoes: AcoesDoCulto;
@@ -37,6 +41,8 @@ export function criarCasosDeUsoDoSetlist(leitura: LeituraDoCulto, acoes: AcoesDo
   return {
     obterSetlist: (qual) => escolherSetlist(qual, leitura),
     listarPorSemana: () => listarSetlistsPorSemana(leitura),
+    temAlgumSetlist: () => todosOsSetlists(leitura).length > 0,
+    datas: datasDoSetlist,
     info: (id) => infoDoItem(id, leitura),
     disponibilidade: (id) => disponibilidadeDoItem(id, leitura),
     acoes,

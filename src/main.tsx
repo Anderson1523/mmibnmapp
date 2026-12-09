@@ -17,6 +17,7 @@ import { iniciarModuloProjetor } from './modulos/projetor';
 import { iniciarModuloPerfil } from './modulos/perfil';
 import { iniciarModuloMusica } from './modulos/musica';
 import { iniciarModuloEscala } from './modulos/escala';
+import { iniciarModuloInicio } from './modulos/inicio';
 import { Workbox } from 'workbox-window';
 
 // Service worker (cache offline + Web Push), compilado por scripts/build-sw.mjs.
@@ -62,3 +63,6 @@ iniciarModuloMusica();
 // inteligente em React. Importar a planilha e confirmar presença usam o fluxo
 // antigo (gravação + notificações).
 iniciarModuloEscala();
+// Início: setlist da semana, aniversariantes, atalhos, escala e próxima semana
+// em React (reaproveita o cartão de eventos do SETLIST e o domínio da Escala).
+iniciarModuloInicio();

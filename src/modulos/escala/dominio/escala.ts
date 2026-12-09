@@ -146,3 +146,31 @@ export function filtrarCultos(cultos: CultoDaEscala[], filtro: FiltroDaEscala, a
   }
   return cultos;
 }
+
+const isoDoDia = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Funções do usuário no primeiro culto entre `inicioISO` e `fimISO`
+ * (ex.: "Vocal, Piano"); '' = não está escalado nesse período.
+ * Portado de escaladoNoPeriodo (culto.js), usado pelo SETLIST.
+ */
+export function funcoesDoUsuarioNoPeriodo(
+  escala: Escala,
+  nomeDoUsuario: string | undefined,
+  inicioISO: string,
+  fimISO: string,
+  agora = new Date(),
+): string {
+  const datas = datasDasLinhas(escala, agora);
+  for (let i = 0; i < escala.linhas.length; i++) {
+    const data = datas[i];
+    if (!data) continue;
+    const iso = isoDoDia(data);
+    if (iso < inicioISO || iso > fimISO) continue;
+    const colunas = colunasDoUsuarioNaLinha(escala, escala.linhas[i], nomeDoUsuario);
+    if (colunas.length)
+      return colunas.map((c) => c.toLowerCase().replace(/(^|\s)(\S)/g, (_, a: string, b: string) => a + b.toUpperCase())).join(', ');
+  }
+  return '';
+}

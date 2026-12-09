@@ -15,6 +15,14 @@ import './setlist.css';
 /** Guarda qual setlist estava aberto (para o menu não zerar a navegação). */
 const lembranca: { aberto: string | null } = { aberto: null };
 
+/**
+ * Pede que a tela do Setlist abra já num setlist ('atual', 'prox' ou uma chave
+ * slx_/slq_). Usado por quem leva para cá (ex.: Início → "próxima semana").
+ */
+export function pedirAbrirSetlist(contexto: string | null): void {
+  lembranca.aberto = contexto;
+}
+
 export function TelaSetlist({ casos }: { casos: CasosDeUsoDoSetlist }) {
   const [aberto, setAberto] = useState<string | null>(lembranca.aberto);
 

@@ -113,3 +113,12 @@ describe('escala inteligente', () => {
     expect(analisarEscala({ colunas: [], linhas: [] }, AGORA)).toBeNull();
   });
 });
+
+describe('escalado no período (setlist)', () => {
+  it('diz as funções no primeiro culto dentro das datas', async () => {
+    const { funcoesDoUsuarioNoPeriodo } = await import('./escala');
+    expect(funcoesDoUsuarioNoPeriodo(ESCALA, 'Ana Souza', '2026-06-08', '2026-06-14', AGORA)).toBe('Piano');
+    expect(funcoesDoUsuarioNoPeriodo(ESCALA, 'Ana Souza', '2026-06-15', '2026-06-21', AGORA)).toBe('');
+    expect(funcoesDoUsuarioNoPeriodo(ESCALA, 'Beto', '2026-06-01', '2026-06-30', AGORA)).toBe('Vocal');
+  });
+});

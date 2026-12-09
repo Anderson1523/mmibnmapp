@@ -54,7 +54,7 @@ export interface SetlistComData {
 }
 
 /** Datas do setlist: 1ª e última dos eventos, ou início/fim. */
-function datasDoSetlist(s: Setlist): [string, string] {
+export function datasDoSetlist(s: Setlist): [string, string] {
   const d = (s.eventos || [])
     .map((x) => String(x.data || '').slice(0, 10))
     .filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x))
