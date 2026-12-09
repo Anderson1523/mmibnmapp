@@ -132,6 +132,24 @@ Serve de modelo para todas as outras.
   Cantor/Harpa) no leitor React (ver Etapa 9); as outras entradas legadas
   (`window.hccAbrir` em notificações, busca, tour) seguem no legado por ora.
 
+## Música do cadastro ✅ (leitor + lista + favoritos) · ⏳ editor/ADM
+- **Módulo:** `src/modulos/musica/` (rotas `musica`, `musicas`, `favoritos`).
+- **Leitor:** `abrirMusica(id, aba)` abre o leitor React (cifra/letra/áudio,
+  favoritos, zoom, partitura). "← Voltar" volta para a lista de origem.
+- **Lista:** abas por origem, busca sem acento (título/artista/letra), temas,
+  alfabeto, "Ver mais", estrela e etiquetas (cifra · letra · áudio). Regras
+  em `dominio/lista.ts` (portadas de `renderListaMusicas`/`listaMusicasHTML`).
+  ADM: adicionar, títulos parecidos, importar, buscar cifras e marcar várias
+  para excluir — abrem as janelas/fluxos antigos pela ponte.
+- **Favoritos:** músicas + hinos com ★. Os hinários se oferecem num registro
+  da ponte (`src/ponte/favoritosDeHinos.ts`); agora entram Cantor **e Harpa**
+  (o antigo só mostrava o Cantor).
+- **Código morto (apagar na limpeza da casca):** `ROTAS.musicas`/`favoritos`
+  do `index.html` e as capas em `papeis.js`, `cifras.js`, `telegram.js` e
+  `cantor.js` (`renderFavoritosUnificado`).
+- **Segue no legado:** editor de cifra, nova música, títulos parecidos,
+  importar (Telegram/JSON), buscar cifras, ao vivo.
+
 ---
 
 ## Etapa 9 — Culto / Setlist 🔄 leitor feito · editor/ADM adiado

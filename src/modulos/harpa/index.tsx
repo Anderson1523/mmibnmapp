@@ -8,14 +8,13 @@
  * antigo não tem tabela na nuvem para elas); os links do YouTube vêm do
  * app antigo, que já os sincroniza.
  */
-import { irParaPagina, obterHinosDaHarpa, obterLinksDaHarpa } from '@/ponte/appAntigo';
+import { obterHinosDaHarpa, obterLinksDaHarpa } from '@/ponte/appAntigo';
 import { registrarTela } from '@/ponte/registrarTela';
-import { registrarLeitorDeHino } from '@/ponte/leitorDeHinos';
 import type { ConfiguracaoDoHinario } from '@/modulos/cantor/aplicacao/configuracaoDoHinario';
 import type { Hino } from '@/modulos/cantor/dominio/tipos';
 import { TelaCantor } from '@/modulos/cantor/apresentacao/TelaCantor';
-import { aberturaDoHinario } from '@/modulos/cantor/apresentacao/aberturaDoHinario';
 import { montarHinario } from '@/modulos/cantor/montagem';
+import { registrarHinarioNaPonte } from '@/modulos/cantor/registrarNaPonte';
 
 export const CONFIG_HARPA: ConfiguracaoDoHinario = {
   rota: 'harpa',
@@ -34,9 +33,6 @@ export const CONFIG_HARPA: ConfiguracaoDoHinario = {
 export function iniciarModuloHarpa(): void {
   const casosDeUso = montarHinario(CONFIG_HARPA);
   registrarTela(CONFIG_HARPA.rota, () => <TelaCantor casosDeUso={casosDeUso} configuracao={CONFIG_HARPA} />);
-  // Abrir um hino da Harpa (ex.: um item do Setlist) no leitor React.
-  registrarLeitorDeHino(CONFIG_HARPA.prefixoDoCulto, (numero) => {
-    aberturaDoHinario(CONFIG_HARPA.rota).pedirAbrir(numero);
-    irParaPagina(CONFIG_HARPA.rota);
-  });
+  // Setlist abre hinos daqui; a tela Favoritos lista os hinos com ★.
+  registrarHinarioNaPonte(CONFIG_HARPA, casosDeUso);
 }

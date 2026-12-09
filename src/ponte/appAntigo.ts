@@ -37,6 +37,7 @@ export interface MusicaDoApp {
   youtube?: string;
   audios?: AudioDaMusicaDoApp[];
   publicada?: boolean;
+  origem?: string;
 }
 
 declare const sb: SupabaseClient | null;
@@ -95,6 +96,10 @@ interface FuncoesDoAppAntigo {
   iniciarAoVivo?: (id: string, aba?: string) => void;
   trocarAoVivo?: (id: string, aba?: string) => void;
   encerrarAoVivo?: () => void;
+  /* --- Lista de Músicas (ADM): ações delegadas ao legado --- */
+  modalNovaMusica?: () => void;
+  modalTitulosParecidos?: () => void;
+  excluirMusicaInteira?: (id: string) => Promise<void>;
 }
 
 function appAntigo(): FuncoesDoAppAntigo {
@@ -821,5 +826,63 @@ export function encerrarMusicaAoVivo(): void {
     appAntigo().encerrarAoVivo?.();
   } catch {
     /* indisponível */
+  }
+}
+
+/* ------------------------ Lista de Músicas (ADM) ------------------------ */
+
+/** Ids das músicas favoritas do usuário atual. */
+export function listarIdsDeMusicasFavoritas(): string[] {
+  const u = obterUsuarioAtual();
+  if (!u?.email) return [];
+  return [...(tabelaDeFavoritos()[u.email] || [])];
+}
+
+/** Abre a janela antiga "Adicionar música". */
+export function abrirNovaMusica(): void {
+  appAntigo().modalNovaMusica?.();
+}
+
+/** Abre a janela antiga "Títulos parecidos". */
+export function abrirTitulosParecidos(): void {
+  appAntigo().modalTitulosParecidos?.();
+}
+
+/**
+ * Exclui várias músicas inteiras pelo fluxo antigo (excluirMusicaInteira),
+ * sem repetir as confirmações para cada uma — quem chama já confirmou.
+ * Devolve quantas foram excluídas.
+ */
+export async function excluirMusicasInteiras(ids: string[]): Promise<number> {
+  const excluir = appAntigo().excluirMusicaInteira;
+  if (!excluir) return 0;
+  const confirmarOriginal = window.confirm;
+  window.confirm = () => true;
+  let feitas = 0;
+  try {
+    for (const id of ids) {
+      try {
+        await excluir(id);
+        feitas++;
+      } catch {
+        /* segue para a próxima */
+      }
+    }
+  } finally {
+    window.confirm = confirmarOriginal;
+  }
+  return feitas;
+}
+
+/**
+ * Avisa ao app antigo qual lista de músicas está aberta ('musicas' ou
+ * 'favoritos'): ele usa isso para voltar ao lugar certo depois de excluir.
+ */
+declare let paginaMusicas: string | undefined;
+export function definirListaDeMusicasAberta(pagina: 'musicas' | 'favoritos'): void {
+  try {
+    if (typeof paginaMusicas !== 'undefined') paginaMusicas = pagina;
+  } catch {
+    /* indisponível: ignora */
   }
 }

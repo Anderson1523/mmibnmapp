@@ -16,6 +16,9 @@ export interface MusicaDoCadastro {
   youtube?: string;
   audios?: AudioDaMusica[];
   publicada?: boolean;
+  /** Como entrou no cadastro: 'telegram' (importada) ou do culto (padrão). */
+  origem?: string;
+  tema?: string;
 }
 
 /** Estado do "culto ao vivo" (recurso de ADM; segue no legado). */

@@ -1,5 +1,13 @@
 /** Portas de mentira para os testes do leitor de Música. */
-import type { AcoesDaMusica, CultoAoVivo, Favoritos, Partituras, PortasDaMusica, RepositorioDeMusicas } from '../aplicacao/portas';
+import type {
+  AcoesDaMusica,
+  CadastroDeMusicas,
+  CultoAoVivo,
+  Favoritos,
+  Partituras,
+  PortasDaMusica,
+  RepositorioDeMusicas,
+} from '../aplicacao/portas';
 import type { MusicaDoCadastro } from '../dominio/tipos';
 
 export const MUSICA_EXEMPLO: MusicaDoCadastro = {
@@ -18,11 +26,15 @@ export interface PortasFalsas extends PortasDaMusica {
   };
 }
 
-export function criarPortasFalsas(musica: MusicaDoCadastro | null = MUSICA_EXEMPLO): PortasFalsas {
+export function criarPortasFalsas(
+  musica: MusicaDoCadastro | null = MUSICA_EXEMPLO,
+  outras: MusicaDoCadastro[] = [],
+): PortasFalsas {
   const registro = { acoes: [] as string[], favoritos: new Set<string>() };
 
   const musicas: RepositorioDeMusicas = {
     obter: (id) => (musica && musica.id === id ? musica : null),
+    listar: () => [...(musica ? [musica] : []), ...outras],
   };
   const favoritos: Favoritos = {
     eh: (id) => registro.favoritos.has(id),
@@ -30,6 +42,17 @@ export function criarPortasFalsas(musica: MusicaDoCadastro | null = MUSICA_EXEMP
       if (registro.favoritos.has(id)) registro.favoritos.delete(id);
       else registro.favoritos.add(id);
       return registro.favoritos.has(id);
+    },
+    listar: () => [...registro.favoritos],
+  };
+  const cadastro: CadastroDeMusicas = {
+    adicionar: () => registro.acoes.push('adicionar'),
+    verTitulosParecidos: () => registro.acoes.push('titulosParecidos'),
+    importar: () => registro.acoes.push('importar'),
+    buscarCifras: () => registro.acoes.push('buscarCifras'),
+    excluirVarias: async (ids) => {
+      registro.acoes.push(`excluir:${ids.join(',')}`);
+      return ids.length;
     },
   };
   const partituras: Partituras = {
@@ -57,6 +80,8 @@ export function criarPortasFalsas(musica: MusicaDoCadastro | null = MUSICA_EXEMP
     partituras,
     acoes,
     aoVivo,
+    cadastro,
+    hinosFavoritos: { listar: async () => [] },
     sessao: {
       usuarioAtual: () => ({ id: 'u1', nome: 'Ana' }),
       podeCuidarDoSetor: () => false,

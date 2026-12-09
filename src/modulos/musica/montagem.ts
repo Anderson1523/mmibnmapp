@@ -5,7 +5,9 @@ import type { PortasDaMusica } from './aplicacao/portas';
 import {
   acoesNoAppAntigo,
   aoVivoNoAppAntigo,
+  cadastroNoAppAntigo,
   favoritosNoAppAntigo,
+  hinosFavoritosDosHinarios,
   musicasNoAppAntigo,
   partiturasNoAppAntigo,
 } from './infraestrutura/musicaNoAppAntigo';
@@ -17,6 +19,8 @@ export function criarPortasReais(): PortasDaMusica {
     partituras: partiturasNoAppAntigo,
     acoes: acoesNoAppAntigo,
     aoVivo: aoVivoNoAppAntigo,
+    cadastro: cadastroNoAppAntigo,
+    hinosFavoritos: hinosFavoritosDosHinarios,
     sessao: sessaoDoAppAntigo,
   };
 }

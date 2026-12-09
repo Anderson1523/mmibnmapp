@@ -5,15 +5,35 @@
  * app antigo pelas portas.
  */
 import type { EstadoAoVivo, MusicaDoCadastro } from '../dominio/tipos';
-import type { PortasDaMusica } from './portas';
+import type { GrupoDeHinosFavoritos, PortasDaMusica } from './portas';
 
 export function criarCasosDeUsoDaMusica(portas: PortasDaMusica) {
   return {
     obter: (id: string): MusicaDoCadastro | null => portas.musicas.obter(id),
+    listar: (): MusicaDoCadastro[] => portas.musicas.listar(),
     ehAdministrador: (): boolean => portas.sessao.ehAdministrador(),
+    /** Pode importar músicas e buscar cifras (principal ou setor liberado). */
+    podeImportar: (): boolean => portas.sessao.podeCuidarDoSetor('importar'),
+    /** Pode marcar várias e excluir (ADM com a seção Músicas liberada). */
+    podeExcluirVarias: (): boolean => portas.sessao.ehAdministrador() && portas.sessao.podeCuidarDoSetor('musicas'),
 
     ehFavorita: (id: string): boolean => portas.favoritos.eh(id),
     alternarFavorita: (id: string): boolean => portas.favoritos.alternar(id),
+    /** As músicas favoritas, em ordem de título. */
+    listarFavoritas: (): MusicaDoCadastro[] => {
+      const ids = new Set(portas.favoritos.listar());
+      return portas.musicas
+        .listar()
+        .filter((m) => ids.has(m.id))
+        .sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt'));
+    },
+    listarHinosFavoritos: (): Promise<GrupoDeHinosFavoritos[]> => portas.hinosFavoritos.listar(),
+
+    adicionarMusica: (): void => portas.cadastro.adicionar(),
+    verTitulosParecidos: (): void => portas.cadastro.verTitulosParecidos(),
+    importarMusicas: (): void => portas.cadastro.importar(),
+    buscarCifras: (): void => portas.cadastro.buscarCifras(),
+    excluirVarias: (ids: string[]): Promise<number> => portas.cadastro.excluirVarias(ids),
 
     partituraDe: (musica: MusicaDoCadastro): string => portas.partituras.de(musica),
     abrirPartitura: (endereco: string, titulo: string): void => portas.partituras.abrir(endereco, titulo),
