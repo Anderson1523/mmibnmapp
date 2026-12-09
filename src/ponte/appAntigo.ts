@@ -758,6 +758,7 @@ export function alternarMusicaFavorita(id: string): boolean {
 }
 
 declare const _sessaoId: string | null | undefined;
+let filaDeFavoritos: Promise<void> = Promise.resolve();
 
 /**
  * Grava o favorito no Supabase (tabela favoritos), como o toggleFav antigo:
@@ -768,11 +769,18 @@ function gravarFavoritoNaNuvem(id: string, marcado: boolean): void {
   try {
     const usuario = typeof _sessaoId !== 'undefined' ? _sessaoId : null;
     if (!usuario || typeof sb === 'undefined' || !sb) return;
-    const tabela = sb.from('favoritos');
-    const pedido = marcado
-      ? tabela.insert({ user_id: usuario, musica_id: id })
-      : tabela.delete().eq('user_id', usuario).eq('musica_id', id);
-    void Promise.resolve(pedido).catch(() => {});
+    const cliente = sb;
+    // Em fila: dois toques rápidos gravam na ordem certa (marca → desmarca).
+    filaDeFavoritos = filaDeFavoritos
+      .then(() =>
+        marcado
+          ? cliente.from('favoritos').insert({ user_id: usuario, musica_id: id })
+          : cliente.from('favoritos').delete().eq('user_id', usuario).eq('musica_id', id),
+      )
+      .then(
+        () => undefined,
+        () => undefined,
+      );
   } catch {
     /* indisponível */
   }
@@ -908,7 +916,9 @@ export async function excluirMusicasInteiras(ids: string[]): Promise<number> {
     for (const id of ids) {
       try {
         await excluir(id);
-        feitas++;
+        // O fluxo antigo não lança erro quando o banco recusa: só conta se a
+        // música realmente saiu do cadastro.
+        if (!obterMusicaDoApp(id)) feitas++;
       } catch {
         /* segue para a próxima */
       }
