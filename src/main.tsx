@@ -16,6 +16,7 @@ import { iniciarModuloSetlist } from './modulos/setlist';
 import { iniciarModuloProjetor } from './modulos/projetor';
 import { iniciarModuloPerfil } from './modulos/perfil';
 import { iniciarModuloMusica } from './modulos/musica';
+import { iniciarModuloEscala } from './modulos/escala';
 import { Workbox } from 'workbox-window';
 
 // Service worker (cache offline + Web Push), compilado por scripts/build-sw.mjs.
@@ -57,3 +58,7 @@ iniciarModuloPerfil();
 // (cifra/letra/áudio, favoritos, zoom). A lista de Músicas e o editor (ADM)
 // seguem no legado por ora.
 iniciarModuloMusica();
+// Escala do ministério: cartões/tabela, presença, confirmações e escala
+// inteligente em React. Importar a planilha e confirmar presença usam o fluxo
+// antigo (gravação + notificações).
+iniciarModuloEscala();

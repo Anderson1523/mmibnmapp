@@ -150,6 +150,24 @@ Serve de modelo para todas as outras.
 - **Segue no legado:** editor de cifra, nova música, títulos parecidos,
   importar (Telegram/JSON), buscar cifras, ao vivo.
 
+## Escala ✅ (tela) · importação e presença pelo legado
+- **Módulo:** `src/modulos/escala/` (rota `escala`).
+- **O que entregou:** cartões ou tabela por culto, filtros Próximas / Todas /
+  Minhas (mesma chave `ibnm_escala_vis`), culto desta semana em dourado e o
+  seu nome destacado, "você está escalado", cartão de presença, confirmações
+  da semana (ADM) e Escala inteligente (ADM principal).
+- **Domínio portado e validado contra o `escala.js` de verdade** (o teste
+  carrega o arquivo legado): culto da semana e data de cada linha, dia a dia
+  por 365 dias, em dois formatos de planilha — 0 divergências.
+- **Bug do legado evitado:** data ISO "2026-06-07" era lida como 26/06/2007.
+- **Segue no legado (por design):** importar a planilha (`importarEscala`:
+  XLSX + gravação + notificações) e `confirmarPresenca` (gravação + aviso aos
+  ADMs). O `escala.js` continua carregado porque corrige a "semana vigente"
+  que avisos/central/início ainda usam.
+- **Código morto (apagar na limpeza da casca):** `ROTAS.escala` do
+  `index.html`, a capa do v2feats (presença/confirmações), a do `escala.js`
+  (cartões/tabela) e a do `extras.js` (escala inteligente).
+
 ---
 
 ## Etapa 9 — Culto / Setlist 🔄 leitor feito · editor/ADM adiado

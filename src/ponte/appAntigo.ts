@@ -26,6 +26,18 @@ export interface AudioDaMusicaDoApp {
   url: string;
 }
 
+/** A escala do ministério como o app guarda (DB.escala / ESCALA_SEED). */
+export interface EscalaDoApp {
+  colunas: string[];
+  linhas: { periodoInicio?: string; periodoFim?: string; celulas: Record<string, string> }[];
+}
+
+/** Confirmação de presença de um membro na semana (DB.presencas). */
+export interface PresencaDoApp {
+  status?: string;
+  obs?: string;
+}
+
 /** Uma música do cadastro do app (lista DB.musicas). */
 export interface MusicaDoApp {
   id: string;
@@ -43,7 +55,12 @@ export interface MusicaDoApp {
 declare const sb: SupabaseClient | null;
 declare let APP_CFG: Record<string, unknown> | undefined;
 declare let DB:
-  | { usuarios?: UsuarioDoApp[]; musicas?: MusicaDoApp[]; favoritos?: Record<string, string[]> }
+  | {
+      usuarios?: UsuarioDoApp[];
+      musicas?: MusicaDoApp[];
+      favoritos?: Record<string, string[]>;
+      presencas?: Record<string, PresencaDoApp>;
+    }
   | undefined;
 declare let AO_VIVO: { ativo?: boolean; musica_id?: string; aba?: string } | undefined;
 declare const MUSICAS_CANTADAS: unknown[] | undefined;
@@ -100,6 +117,11 @@ interface FuncoesDoAppAntigo {
   modalNovaMusica?: () => void;
   modalTitulosParecidos?: () => void;
   excluirMusicaInteira?: (id: string) => Promise<void>;
+  /* --- Escala --- */
+  escalaAtiva?: () => EscalaDoApp;
+  confirmarPresenca?: (status: string) => Promise<void>;
+  importarEscala?: (campo: HTMLInputElement) => void;
+  capTitulo?: (texto: string) => string;
 }
 
 function appAntigo(): FuncoesDoAppAntigo {
@@ -884,5 +906,74 @@ export function definirListaDeMusicasAberta(pagina: 'musicas' | 'favoritos'): vo
     if (typeof paginaMusicas !== 'undefined') paginaMusicas = pagina;
   } catch {
     /* indisponível: ignora */
+  }
+}
+
+/* -------------------------------- Escala -------------------------------- */
+
+/** A escala em uso (a importada ou, se não houver, a de exemplo). */
+export function obterEscalaDoApp(): EscalaDoApp {
+  try {
+    const escala = appAntigo().escalaAtiva?.();
+    if (escala && Array.isArray(escala.colunas)) return { colunas: escala.colunas, linhas: escala.linhas || [] };
+  } catch {
+    /* indisponível */
+  }
+  return { colunas: [], linhas: [] };
+}
+
+/** A presença (desta semana) do membro com este e-mail, ou null. */
+export function presencaNaSemana(email: string | undefined): PresencaDoApp | null {
+  if (!email) return null;
+  try {
+    const presencas = (typeof DB !== 'undefined' && DB?.presencas) || {};
+    return presencas[email] || presencas[email.toLowerCase()] || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Confirma (ou recusa) a presença pelo fluxo antigo, que grava, avisa os ADMs
+ * e reabre a Escala. Ele lê a observação de um campo #presObs; criamos um
+ * campo escondido só durante a chamada.
+ */
+export async function confirmarPresencaNaEscala(status: 'confirmado' | 'ausente', obs: string): Promise<void> {
+  const confirmar = appAntigo().confirmarPresenca;
+  if (!confirmar) return;
+  const campo = document.createElement('input');
+  campo.id = 'presObs';
+  campo.type = 'hidden';
+  campo.value = obs;
+  document.body.appendChild(campo);
+  try {
+    await confirmar(status);
+  } finally {
+    campo.remove();
+  }
+}
+
+/** Importa a planilha (Excel/CSV) pelo fluxo antigo (lê, grava e avisa). */
+export function importarPlanilhaDaEscala(campo: HTMLInputElement): void {
+  appAntigo().importarEscala?.(campo);
+}
+
+/** ADM principal fora do "modo usuário" (vê as análises da escala). */
+export function ehAdministradorPrincipal(): boolean {
+  try {
+    const app = appAntigo();
+    const principal = app.ehPrincipal ? app.ehPrincipal() : !!app.ehAdmin?.();
+    return principal && !app.modoUsuario?.();
+  } catch {
+    return false;
+  }
+}
+
+/** Nome próprio bem escrito ("ANA PAULA" → "Ana Paula"), como o app antigo faz. */
+export function formatarNomeProprio(nome: string): string {
+  try {
+    return appAntigo().capTitulo?.(nome) ?? nome;
+  } catch {
+    return nome;
   }
 }
