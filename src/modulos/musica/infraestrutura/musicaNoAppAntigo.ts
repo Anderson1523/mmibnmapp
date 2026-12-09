@@ -7,6 +7,7 @@ import {
   irParaPagina,
   listarIdsDeMusicasFavoritas,
   listarMusicasDoApp,
+  mostrarAviso,
   type MusicaDoApp,
   abrirPartitura,
   alternarMusicaFavorita,
@@ -70,6 +71,7 @@ export const cadastroNoAppAntigo: CadastroDeMusicas = {
   importar: () => irParaPagina('telegram'),
   buscarCifras: () => irParaPagina('cifras'),
   excluirVarias: excluirMusicasInteiras,
+  avisar: mostrarAviso,
 };
 
 export const hinosFavoritosDosHinarios: HinosFavoritos = {

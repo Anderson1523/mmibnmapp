@@ -66,19 +66,19 @@ describe('Tela Lista de Músicas', () => {
     abrirLista(portas(false));
     expect(screen.queryByText(/Adicionar música/)).toBeNull();
     expect(screen.queryByText(/Importar músicas/)).toBeNull();
-    expect(document.querySelector('.bk-cb')).toBeNull();
+    expect(document.querySelector('.mu-cb')).toBeNull();
   });
 
   it('ADM marca várias e exclui pelo botão flutuante', async () => {
     const p = portas(true);
     abrirLista(p);
     expect(screen.getByText(/Buscar cifras \(2\)/)).toBeTruthy();
-    const caixas = document.querySelectorAll<HTMLInputElement>('.bk-cb');
+    const caixas = document.querySelectorAll<HTMLInputElement>('.mu-cb');
     fireEvent.click(caixas[0]);
     fireEvent.click(caixas[1]);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: /Excluir \(2\)/ }));
-    await vi.waitFor(() => expect(p.registro.acoes).toContain('excluir:m2,m3'));
+    await vi.waitFor(() => expect(p.registro.acoes).toEqual(['excluir:m2,m3', 'aviso:2 excluída(s).']));
   });
 });
 

@@ -132,23 +132,30 @@ Serve de modelo para todas as outras.
   Cantor/Harpa) no leitor React (ver Etapa 9); as outras entradas legadas
   (`window.hccAbrir` em notificações, busca, tour) seguem no legado por ora.
 
-## Música do cadastro ✅ (leitor + lista + favoritos) · ⏳ editor/ADM
-- **Módulo:** `src/modulos/musica/` (rotas `musica`, `musicas`, `favoritos`).
-- **Leitor:** `abrirMusica(id, aba)` abre o leitor React (cifra/letra/áudio,
-  favoritos, zoom, partitura). "← Voltar" volta para a lista de origem.
+## Música do cadastro ✅ lista + favoritos · ⏸ leitor React desligado
+- **Módulo:** `src/modulos/musica/` (rotas `musicas` e `favoritos`).
 - **Lista:** abas por origem, busca sem acento (título/artista/letra), temas,
-  alfabeto, "Ver mais", estrela e etiquetas (cifra · letra · áudio). Regras
-  em `dominio/lista.ts` (portadas de `renderListaMusicas`/`listaMusicasHTML`).
-  ADM: adicionar, títulos parecidos, importar, buscar cifras e marcar várias
-  para excluir — abrem as janelas/fluxos antigos pela ponte.
-- **Favoritos:** músicas + hinos com ★. Os hinários se oferecem num registro
-  da ponte (`src/ponte/favoritosDeHinos.ts`); agora entram Cantor **e Harpa**
-  (o antigo só mostrava o Cantor).
+  alfabeto, "Ver mais" (guardado ao voltar), estrela (grava na nuvem, tabela
+  `favoritos`, como o `toggleFav`) e etiquetas (cifra · letra · áudio). Regras
+  em `dominio/lista.ts`. ADM: adicionar, títulos parecidos, importar, buscar
+  cifras e marcar várias para excluir (classes próprias `mu-*`: as `bk-*` são
+  vigiadas pelo `extras.js`, que criava um 2º botão "Excluir" inútil).
+- **Favoritos:** músicas + hinos com ★ (Cantor **e Harpa**), via
+  `src/ponte/favoritosDeHinos.ts`.
+- **Leitor:** tocar numa música abre o **leitor do app antigo**. O leitor
+  React (`apresentacao/TelaMusica.tsx`) existe mas está DESLIGADO: a revisão
+  mostrou que faltam nele tom/transposição e tom do culto, rolagem
+  automática, navegação ◀▶ do culto (projetar letra, metrônomo, "usar este
+  tom no culto"), excluir música, letra (editar/excluir), gestão de áudios e
+  vozes, "Cifra em PDF", partitura do storage, barra de ensaio do player,
+  ajuste "cf-fit" da cifra, aba/zoom guardados, volta à mesma música depois
+  de recarregar, e a sanitização da cifra precisa usar `DOMParser` (hoje
+  `innerHTML` num div ativo). Religar só quando tiver tudo isso.
 - **Código morto (apagar na limpeza da casca):** `ROTAS.musicas`/`favoritos`
   do `index.html` e as capas em `papeis.js`, `cifras.js`, `telegram.js` e
   `cantor.js` (`renderFavoritosUnificado`).
-- **Segue no legado:** editor de cifra, nova música, títulos parecidos,
-  importar (Telegram/JSON), buscar cifras, ao vivo.
+
+---
 
 ## Escala ✅ (tela) · importação e presença pelo legado
 - **Módulo:** `src/modulos/escala/` (rota `escala`).
@@ -159,7 +166,9 @@ Serve de modelo para todas as outras.
 - **Domínio portado e validado contra o `escala.js` de verdade** (o teste
   carrega o arquivo legado): culto da semana e data de cada linha, dia a dia
   por 365 dias, em dois formatos de planilha — 0 divergências.
-- **Bug do legado evitado:** data ISO "2026-06-07" era lida como 26/06/2007.
+- **Bug corrigido (nos dois lados):** data ISO "2026-06-07" era lida como
+  26/06/2007. Corrigido também no `escala.js`, para os avisos (que ainda usam
+  o `linhaVigenteIdx` antigo) concordarem com a tela.
 - **Segue no legado (por design):** importar a planilha (`importarEscala`:
   XLSX + gravação + notificações) e `confirmarPresenca` (gravação + aviso aos
   ADMs). O `escala.js` continua carregado porque corrige a "semana vigente"
@@ -241,6 +250,13 @@ agora — e era o item que mais pesava ("controle de versão de cache na mão").
 - **Reclassificado → fase de ADM:** `telegram.js` (não é infra — é importar
   cifra via Telegram, mexe no editor de cifra dos hinários).
 - **Já removido antes:** `temp-acervo.js` (na Etapa 4).
+
+## Correção geral — seção de permissões nas telas React
+O `papeis.js` marca `__secAtual` (a seção que um ADM secundário pode editar)
+envolvendo cada função de `ROTAS` quando carrega. As telas React substituem
+essas funções depois, então a marcação se perdia (afetava também Academia,
+Ensaios, Cantor, Harpa, Setlist). `registrarTela` agora marca sempre, com a
+mesma tabela (`SECAO_DA_PAGINA`), e zera nas páginas sem seção.
 
 ## Etapa 11 — Casca do app + React Router 🔄 Perfil feito
 - **Arquivos:** os scripts embutidos no `index.html` (login, menu lateral,

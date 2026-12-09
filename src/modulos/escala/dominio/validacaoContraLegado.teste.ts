@@ -3,7 +3,7 @@
  * antigo? Carregamos o arquivo legado de verdade (public/legado/escala.js)
  * e comparamos, dia a dia ao longo de um ano, o "culto desta semana" e as
  * datas de cada linha.
- * (Datas ISO "2026-06-07" ficam de fora: ali o legado tinha um bug, corrigido.)
+ * (Inclui data ISO "2026-06-28": o bug antigo foi corrigido nos dois lados.)
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -36,7 +36,7 @@ function escalaMista(): Escala {
       { celulas: { 'Dia / Data': '7 de junho', Culto: 'Noite', Piano: 'Caio' } },
       { celulas: { 'Dia / Data': '14-Jun', Culto: 'Noite', Piano: '' } },
       { periodoInicio: '2026-06-15T00:01:00', celulas: { 'Dia / Data': '', Culto: 'Noite', Piano: 'x' } },
-      { celulas: { 'Dia / Data': '28.06', Culto: 'Noite', Piano: 'Davi' } },
+      { celulas: { 'Dia / Data': '2026-06-28', Culto: 'Noite', Piano: 'Davi' } },
       { celulas: { 'Dia / Data': '05/07/26', Culto: 'Noite', Piano: 'Davi' } },
     ],
   };

@@ -115,6 +115,7 @@ interface FuncoesDoAppAntigo {
   encerrarAoVivo?: () => void;
   /* --- Lista de Músicas (ADM): ações delegadas ao legado --- */
   modalNovaMusica?: () => void;
+  abrirMusica?: (id: string, aba?: string) => void;
   modalTitulosParecidos?: () => void;
   excluirMusicaInteira?: (id: string) => Promise<void>;
   /* --- Escala --- */
@@ -752,7 +753,29 @@ export function alternarMusicaFavorita(id: string): boolean {
   } catch {
     /* sem persistência: ao menos vale nesta sessão */
   }
+  gravarFavoritoNaNuvem(id, agora);
   return agora;
+}
+
+declare const _sessaoId: string | null | undefined;
+
+/**
+ * Grava o favorito no Supabase (tabela favoritos), como o toggleFav antigo:
+ * sem isso a ★ some quando o app recarrega da nuvem e não passa para outro
+ * aparelho. Roda em segundo plano; sem internet, fica só no aparelho.
+ */
+function gravarFavoritoNaNuvem(id: string, marcado: boolean): void {
+  try {
+    const usuario = typeof _sessaoId !== 'undefined' ? _sessaoId : null;
+    if (!usuario || typeof sb === 'undefined' || !sb) return;
+    const tabela = sb.from('favoritos');
+    const pedido = marcado
+      ? tabela.insert({ user_id: usuario, musica_id: id })
+      : tabela.delete().eq('user_id', usuario).eq('musica_id', id);
+    void Promise.resolve(pedido).catch(() => {});
+  } catch {
+    /* indisponível */
+  }
 }
 
 /** A partitura (PDF/imagem) que corresponde a uma música, se houver. */
@@ -935,21 +958,25 @@ export function presencaNaSemana(email: string | undefined): PresencaDoApp | nul
 
 /**
  * Confirma (ou recusa) a presença pelo fluxo antigo, que grava, avisa os ADMs
- * e reabre a Escala. Ele lê a observação de um campo #presObs; criamos um
- * campo escondido só durante a chamada.
+ * e reabre a Escala. Ele lê a observação do campo #presObs (o da tela, ou um
+ * escondido criado só durante a chamada).
  */
 export async function confirmarPresencaNaEscala(status: 'confirmado' | 'ausente', obs: string): Promise<void> {
   const confirmar = appAntigo().confirmarPresenca;
   if (!confirmar) return;
-  const campo = document.createElement('input');
-  campo.id = 'presObs';
-  campo.type = 'hidden';
+  // Se a tela já tem o campo #presObs, usamos o dela; senão, um escondido.
+  const existente = document.getElementById('presObs') as HTMLInputElement | null;
+  const campo = existente || document.createElement('input');
   campo.value = obs;
-  document.body.appendChild(campo);
+  if (!existente) {
+    campo.id = 'presObs';
+    campo.type = 'hidden';
+    document.body.appendChild(campo);
+  }
   try {
     await confirmar(status);
   } finally {
-    campo.remove();
+    if (!existente) campo.remove();
   }
 }
 
@@ -991,4 +1018,9 @@ export function configuracaoCarregada(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Abre a música no leitor do app antigo (completo: tom, rolagem, culto, áudios…). */
+export function abrirMusicaNoLeitor(id: string): void {
+  appAntigo().abrirMusica?.(id);
 }

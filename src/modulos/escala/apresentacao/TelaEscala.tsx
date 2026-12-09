@@ -55,8 +55,9 @@ function CartaoDePresenca({ presenca, aoConfirmar }: { presenca: Presenca | null
       <h3>✋ Confirmar presença (esta semana)</h3>
       <p style={{ fontSize: 13, color: '#556', marginBottom: 8 }}>Status atual: {status}</p>
       <div className="field">
-        <label htmlFor="escalaObs">Observação (opcional)</label>
-        <input id="escalaObs" value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: chego um pouco atrasado" />
+        <label htmlFor="presObs">Observação (opcional)</label>
+        {/* id "presObs": o mesmo do app antigo (o tour e confirmarPresenca leem por ele) */}
+        <input id="presObs" value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Ex.: chego um pouco atrasado" />
       </div>
       <div style={{ display: 'flex', gap: 10 }}>
         <button className="btn btn-primary" onClick={() => aoConfirmar('confirmado', obs.trim())}>
@@ -79,7 +80,7 @@ function CartaoDeConfirmacoes({ casos }: { casos: CasosDeUsoDaEscala }) {
       <h3>
         ✅ Confirmações desta semana ({confirmados}/{lista.length})
       </h3>
-      {lista.map(({ nome, presenca }) => {
+      {lista.map(({ nome, presenca }, i) => {
         const [texto, cor] =
           presenca?.status === 'confirmado'
             ? ['CONFIRMADO', 'var(--verde-claro)']
@@ -87,7 +88,7 @@ function CartaoDeConfirmacoes({ casos }: { casos: CasosDeUsoDaEscala }) {
               ? ['AUSENTE', '#c0392b']
               : ['PENDENTE', '#9aa'];
         return (
-          <div className="info-row" key={nome}>
+          <div className="info-row" key={`${nome}-${i}`}>
             <span className="v" style={{ fontWeight: 600, textAlign: 'left' }}>
               {nome}
               {presenca?.obs && (

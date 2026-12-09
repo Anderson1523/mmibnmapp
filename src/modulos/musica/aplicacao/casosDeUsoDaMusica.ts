@@ -34,6 +34,7 @@ export function criarCasosDeUsoDaMusica(portas: PortasDaMusica) {
     importarMusicas: (): void => portas.cadastro.importar(),
     buscarCifras: (): void => portas.cadastro.buscarCifras(),
     excluirVarias: (ids: string[]): Promise<number> => portas.cadastro.excluirVarias(ids),
+    avisar: (mensagem: string): void => portas.cadastro.avisar(mensagem),
 
     partituraDe: (musica: MusicaDoCadastro): string => portas.partituras.de(musica),
     abrirPartitura: (endereco: string, titulo: string): void => portas.partituras.abrir(endereco, titulo),

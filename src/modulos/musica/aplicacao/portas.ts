@@ -39,6 +39,8 @@ export interface CadastroDeMusicas {
   buscarCifras(): void;
   /** Exclui as músicas inteiras; devolve quantas saíram. */
   excluirVarias(ids: string[]): Promise<number>;
+  /** Mensagem rápida na tela (toast). */
+  avisar(mensagem: string): void;
 }
 
 /** Hinos marcados com ★ nos hinários (agrupados por hinário). */

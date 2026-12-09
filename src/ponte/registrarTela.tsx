@@ -37,6 +37,19 @@ function vigiarTrocaDePagina(): void {
 }
 vigiarTrocaDePagina();
 
+/**
+ * Seção de permissões de cada página — a mesma tabela (MAPA) do papeis.js.
+ * O papeis.js marca a seção envolvendo as funções de ROTAS quando carrega;
+ * como a tela React substitui a função depois, a marcação é refeita aqui.
+ * Página fora da tabela = '' (sem seção), como no app antigo.
+ */
+const SECAO_DA_PAGINA: Record<string, string> = {
+  playlist: 'playlist', musicas: 'musicas', favoritos: 'musicas', cifras: 'importar', telegram: 'importar',
+  escala: 'escala', central: 'avisos', notificacoes: 'avisos', academia: 'academia', ensaios: 'ensaios',
+  membros: 'membros', financeiro: 'financeiro', inventario: 'inventario', cantor: 'hinos', harpa: 'hinos',
+  admin: '__principal',
+};
+
 export interface OpcoesDaTela {
   /** Nome da seção no sistema de permissões antigo (papeis.js). */
   secao?: string;
@@ -56,7 +69,8 @@ export function registrarTela(
   const idDaCaixa = `tela-react-${nomeDaPagina}`;
 
   rotas[nomeDaPagina] = () => {
-    if (opcoes.secao) marcarSecaoAberta(opcoes.secao);
+    // Sempre marca (ou zera) a seção, como o papeis.js fazia em cada go().
+    marcarSecaoAberta(opcoes.secao ?? SECAO_DA_PAGINA[nomeDaPagina] ?? '');
     // go() só coloca o HTML na tela depois que esta função termina;
     // por isso a montagem do React espera a "próxima microtarefa".
     queueMicrotask(() => {

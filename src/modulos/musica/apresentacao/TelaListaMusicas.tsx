@@ -23,7 +23,7 @@ import {
 } from '../dominio/lista';
 import type { MusicaDoCadastro } from '../dominio/tipos';
 import { ProvedorDaMusica, usarMusica } from './contexto';
-import { lerFiltrosGuardados, guardarFiltros } from './filtrosGuardados';
+import { guardarFiltros, guardarLimite, lerFiltrosGuardados, lerLimiteGuardado } from './filtrosGuardados';
 import './musica.css';
 
 const ABAS_DE_ORIGEM: { id: OrigemDaMusica; nome: string }[] = [
@@ -49,11 +49,11 @@ export function LinhaDaMusica({
 }) {
   const etiquetas = etiquetasDe(musica).join(' · ');
   return (
-    <div className={`song-row${selecao ? ' bk-row' : ''}`} role="button" tabIndex={0} onClick={aoAbrir}>
+    <div className={`song-row${selecao ? ' mu-row' : ''}`} role="button" tabIndex={0} onClick={aoAbrir}>
       {selecao && (
         <input
           type="checkbox"
-          className="bk-cb"
+          className="mu-cb"
           aria-label="Selecionar"
           checked={selecao.marcada}
           onClick={(e) => e.stopPropagation()}
@@ -90,7 +90,7 @@ function Conteudo({ aoAbrir }: { aoAbrir: (id: string) => void }) {
   const casos = usarMusica();
   const todas = useMemo(() => casos.listar(), [casos]);
   const [filtros, setFiltros] = useState<FiltrosDaLista>(lerFiltrosGuardados);
-  const [limite, setLimite] = useState(TAMANHO_DA_PAGINA);
+  const [limite, setLimiteNaTela] = useState(lerLimiteGuardado);
   const [favoritas, setFavoritas] = useState(() => new Set(todas.filter((m) => casos.ehFavorita(m.id)).map((m) => m.id)));
   const [marcadas, setMarcadas] = useState<Set<string>>(new Set());
   const [excluindo, setExcluindo] = useState(false);
@@ -98,6 +98,15 @@ function Conteudo({ aoAbrir }: { aoAbrir: (id: string) => void }) {
   const adm = casos.ehAdministrador();
   const podeImportar = casos.podeImportar();
   const podeExcluir = casos.podeExcluirVarias();
+
+  // Guarda o "Ver mais" para a lista voltar igual depois de abrir uma música.
+  function setLimite(novo: number | ((atual: number) => number)) {
+    setLimiteNaTela((atual) => {
+      const valor = typeof novo === 'function' ? novo(atual) : novo;
+      guardarLimite(valor);
+      return valor;
+    });
+  }
 
   function mudarFiltros(mudanca: Partial<FiltrosDaLista>) {
     const novos = { ...filtros, ...mudanca };
@@ -139,7 +148,8 @@ function Conteudo({ aoAbrir }: { aoAbrir: (id: string) => void }) {
     if (!window.confirm(`Excluir ${ids.length} música(s) selecionada(s)?\n\nEsta ação não pode ser desfeita.`)) return;
     setExcluindo(true);
     try {
-      await casos.excluirVarias(ids);
+      const feitas = await casos.excluirVarias(ids);
+      casos.avisar(`${feitas} excluída(s).`);
     } finally {
       setExcluindo(false);
       setMarcadas(new Set());
@@ -220,7 +230,7 @@ function Conteudo({ aoAbrir }: { aoAbrir: (id: string) => void }) {
       )}
 
       {podeExcluir && mostradas.length > 0 && (
-        <label className="bk-bar">
+        <label className="mu-bar">
           <input
             type="checkbox"
             checked={mostradas.every((m) => marcadas.has(m.id))}
@@ -266,7 +276,7 @@ function Conteudo({ aoAbrir }: { aoAbrir: (id: string) => void }) {
       </div>
 
       {marcadas.size > 0 && (
-        <button className="bk-flut" disabled={excluindo} onClick={excluirMarcadas}>
+        <button className="mu-flut" disabled={excluindo} onClick={excluirMarcadas}>
           {excluindo ? 'Excluindo…' : `🗑 Excluir (${marcadas.size})`}
         </button>
       )}

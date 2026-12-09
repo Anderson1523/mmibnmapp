@@ -54,6 +54,7 @@ export function criarPortasFalsas(
       registro.acoes.push(`excluir:${ids.join(',')}`);
       return ids.length;
     },
+    avisar: (m) => registro.acoes.push(`aviso:${m}`),
   };
   const partituras: Partituras = {
     de: () => '',

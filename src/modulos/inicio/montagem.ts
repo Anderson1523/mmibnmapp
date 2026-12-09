@@ -12,7 +12,11 @@ export function montarInicio(): CasosDeUsoDoInicio {
     setlist: montarSetlist(),
     configuracaoCarregada,
     navegacao: {
-      irPara: (pagina) => irParaPagina(pagina),
+      irPara(pagina) {
+        // "Ver SETLIST completo" abre a lista, não um setlist lembrado.
+        if (pagina === 'playlist') pedirAbrirSetlist(null);
+        irParaPagina(pagina);
+      },
       abrirSetlist(qual) {
         pedirAbrirSetlist(qual);
         irParaPagina('playlist');

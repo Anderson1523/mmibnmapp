@@ -18,12 +18,13 @@ const MES_PT=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov',
 const DIAS_PT=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function lerData(txt){
   const t=sem(txt); if(!t) return null;
-  let m=t.match(/(\d{1,2})\s*(?:de\s+|[-\/. ])\s*([a-z]{3})[a-z]*\.?(?:\s*(?:de\s+|[-\/. ])\s*(\d{2,4}))?/);
+  /* ISO primeiro: antes vinha por último e "2026-06-07" virava 26/06/2007 (mesma correção do React) */
+  let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return {d:+m[3],m:+m[2]-1,a:+m[1]};
+  m=t.match(/(\d{1,2})\s*(?:de\s+|[-\/. ])\s*([a-z]{3})[a-z]*\.?(?:\s*(?:de\s+|[-\/. ])\s*(\d{2,4}))?/);
   if(m && m[2] in MESES) return {d:+m[1],m:MESES[m[2]],a:m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):null};
   m=t.match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/);
   if(m){ let d=+m[1], mo=+m[2]; if(mo>12 && d<=12){ const x=d; d=mo; mo=x; } if(mo<1||mo>12||d<1||d>31) return null;
     return {d,m:mo-1,a:m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):null}; }
-  m=t.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return {d:+m[3],m:+m[2]-1,a:+m[1]};
   return null;
 }
 function acharColunas(cols){
