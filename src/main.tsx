@@ -15,6 +15,7 @@ import { iniciarModuloHcc } from './modulos/hcc';
 import { iniciarModuloSetlist } from './modulos/setlist';
 import { iniciarModuloProjetor } from './modulos/projetor';
 import { iniciarModuloPerfil } from './modulos/perfil';
+import { iniciarModuloMusica } from './modulos/musica';
 import { Workbox } from 'workbox-window';
 
 // Service worker (cache offline + Web Push), compilado por scripts/build-sw.mjs.
@@ -52,3 +53,7 @@ iniciarModuloSetlist();
 // notificações e versão em React. A troca de senha abre a janela do app antigo
 // (login/segurança seguem no legado até a casca inteira migrar).
 iniciarModuloPerfil();
+// Leitor de Música do cadastro: abrirMusica(id) passa a abrir o leitor React
+// (cifra/letra/áudio, favoritos, zoom). A lista de Músicas e o editor (ADM)
+// seguem no legado por ora.
+iniciarModuloMusica();

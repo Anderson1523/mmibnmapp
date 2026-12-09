@@ -20,17 +20,31 @@ export type { UsuarioDoApp };
  * `let`/`const` no topo de um <script> comum não viram window.xxx,
  * mas continuam acessíveis pelo nome — por isso usamos `declare`.
  * ------------------------------------------------------------------ */
+/** Um áudio (voz) de uma música do cadastro. */
+export interface AudioDaMusicaDoApp {
+  nome: string;
+  url: string;
+}
+
 /** Uma música do cadastro do app (lista DB.musicas). */
 export interface MusicaDoApp {
   id: string;
   titulo?: string;
+  artista?: string;
   tema?: string;
   cifra?: string;
+  letra?: string;
+  youtube?: string;
+  audios?: AudioDaMusicaDoApp[];
+  publicada?: boolean;
 }
 
 declare const sb: SupabaseClient | null;
 declare let APP_CFG: Record<string, unknown> | undefined;
-declare let DB: { usuarios?: UsuarioDoApp[]; musicas?: MusicaDoApp[] } | undefined;
+declare let DB:
+  | { usuarios?: UsuarioDoApp[]; musicas?: MusicaDoApp[]; favoritos?: Record<string, string[]> }
+  | undefined;
+declare let AO_VIVO: { ativo?: boolean; musica_id?: string; aba?: string } | undefined;
 declare const MUSICAS_CANTADAS: unknown[] | undefined;
 declare const HINOS: unknown[] | undefined;
 declare const ROTAS: Record<string, (argumento?: string) => string>;
@@ -70,6 +84,17 @@ interface FuncoesDoAppAntigo {
   pedirPermissaoNotif?: () => void;
   modalTrocarSenha?: () => void;
   atualizarAgora?: () => void;
+  /* --- Música (leitor): ações delegadas ao legado --- */
+  saveDB?: () => void;
+  partituraDe?: (musica: MusicaDoApp) => string;
+  editorCifra?: (id: string) => void;
+  excluirMusicaCifra?: (id: string) => void;
+  enviarPraPlaylist?: (id: string) => void;
+  projetar?: (id: string) => void;
+  musWhats?: (id: string, aba?: string) => void;
+  iniciarAoVivo?: (id: string, aba?: string) => void;
+  trocarAoVivo?: (id: string, aba?: string) => void;
+  encerrarAoVivo?: () => void;
 }
 
 function appAntigo(): FuncoesDoAppAntigo {
@@ -650,5 +675,151 @@ export function atualizarAppAgora(): void {
     appAntigo().atualizarAgora?.();
   } catch {
     /* indisponível: ignora */
+  }
+}
+
+/* --------------------- Música do cadastro (leitor) ---------------------- */
+
+/** Uma música do cadastro pelo id (ou null). */
+export function obterMusicaDoApp(id: string): MusicaDoApp | null {
+  return listarMusicasDoApp().find((m) => m.id === id) ?? null;
+}
+
+/** A tabela de favoritos (por e-mail) do app antigo, criando-a se faltar. */
+function tabelaDeFavoritos(): Record<string, string[]> {
+  try {
+    if (typeof DB === 'undefined' || !DB) return {};
+    if (!DB.favoritos) DB.favoritos = {};
+    return DB.favoritos;
+  } catch {
+    return {};
+  }
+}
+
+/** A música está nos favoritos do usuário atual? */
+export function ehMusicaFavorita(id: string): boolean {
+  const u = obterUsuarioAtual();
+  if (!u?.email) return false;
+  return (tabelaDeFavoritos()[u.email] || []).includes(id);
+}
+
+/** Marca/desmarca a música como favorita (local) e devolve o estado novo. */
+export function alternarMusicaFavorita(id: string): boolean {
+  const u = obterUsuarioAtual();
+  if (!u?.email) return false;
+  const favoritos = tabelaDeFavoritos();
+  const lista = favoritos[u.email] || (favoritos[u.email] = []);
+  const posicao = lista.indexOf(id);
+  let agora: boolean;
+  if (posicao < 0) {
+    lista.push(id);
+    agora = true;
+    mostrarAviso('Adicionada aos favoritos ⭐');
+  } else {
+    lista.splice(posicao, 1);
+    agora = false;
+    mostrarAviso('Removida dos favoritos');
+  }
+  try {
+    appAntigo().saveDB?.();
+  } catch {
+    /* sem persistência: ao menos vale nesta sessão */
+  }
+  return agora;
+}
+
+/** A partitura (PDF/imagem) que corresponde a uma música, se houver. */
+export function partituraDaMusica(musica: MusicaDoApp): string {
+  try {
+    return appAntigo().partituraDe?.(musica) || '';
+  } catch {
+    return '';
+  }
+}
+
+/** Abre o editor de cifra do ADM (app antigo). */
+export function editarCifraDaMusica(id: string): void {
+  try {
+    appAntigo().editorCifra?.(id);
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Exclui a cifra da música (ADM, app antigo). */
+export function excluirCifraDaMusica(id: string): void {
+  try {
+    appAntigo().excluirMusicaCifra?.(id);
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Envia a música para o SETLIST (ADM, app antigo). */
+export function enviarMusicaParaSetlist(id: string): void {
+  try {
+    appAntigo().enviarPraPlaylist?.(id);
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Projeta a letra da música (overlay do projetor React). */
+export function projetarMusica(id: string): void {
+  try {
+    appAntigo().projetar?.(id);
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Compartilha a música (cifra ou letra) no WhatsApp (app antigo). */
+export function compartilharMusicaNoWhatsapp(id: string, aba?: string): void {
+  try {
+    appAntigo().musWhats?.(id, aba);
+  } catch {
+    /* indisponível */
+  }
+}
+
+/** Estado atual do "culto ao vivo" (ADM). */
+export interface EstadoAoVivo {
+  ativo: boolean;
+  musica_id?: string;
+  aba?: string;
+}
+
+export function estadoAoVivo(): EstadoAoVivo {
+  try {
+    if (typeof AO_VIVO !== 'undefined' && AO_VIVO) {
+      return { ativo: !!AO_VIVO.ativo, musica_id: AO_VIVO.musica_id, aba: AO_VIVO.aba };
+    }
+  } catch {
+    /* indisponível */
+  }
+  return { ativo: false };
+}
+
+export function iniciarMusicaAoVivo(id: string, aba?: string): void {
+  try {
+    appAntigo().iniciarAoVivo?.(id, aba);
+  } catch {
+    /* indisponível */
+  }
+}
+
+export function trocarMusicaAoVivo(id: string, aba?: string): void {
+  try {
+    appAntigo().trocarAoVivo?.(id, aba);
+  } catch {
+    /* indisponível */
+  }
+}
+
+export function encerrarMusicaAoVivo(): void {
+  try {
+    appAntigo().encerrarAoVivo?.();
+  } catch {
+    /* indisponível */
   }
 }

@@ -1,0 +1,8 @@
+/*
+ * LEITOR DE MÚSICA (React) — reaproveita as classes visuais da casca antiga
+ * (.page, .song-head, .tabs3, .zoom-bar, .cifra-box, .letra-box, .player,
+ * .player-list, .star, .yt-corner, .yt-btn, .cf-ac, .ch, .mini-btn, .empty),
+ * definidas no estilo global do index.html. Nada a redefinir aqui; o arquivo
+ * existe para manter o padrão dos módulos e receber ajustes quando a casca
+ * sair do legado.
+ */
