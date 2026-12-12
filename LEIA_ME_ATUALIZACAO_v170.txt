@@ -1,0 +1,30 @@
+ATUALIZAÇÃO v170 — BOTÃO “DIMINUTO” NO DICIONÁRIO DE ACORDES
+
+LINK DO ZIP NO CHAT:
+sandbox:/home/user/mmibnmapp_atualizacao_v170.zip
+
+ALTERAÇÃO
+- No Dicionário de acordes, o botão que aparecia apenas com o símbolo “º” agora mostra “Diminuto”.
+- O botão continua inserindo o acorde diminuto correto (sufixo “º”); o acorde diminuto com sétima continua separado como “º7”.
+- A atualização é baseada nos arquivos publicados v169 e atualiza o identificador/cache para v170.
+- Não requer SQL nem alteração no Supabase.
+
+ARQUIVOS INCLUÍDOS
+- extras.js
+- index.html
+- sw.js
+- este LEIA-ME
+
+INSTALAÇÃO E PUBLICAÇÃO PELO TERMUX
+Baixe o ZIP deste chat para Downloads e execute:
+
+termux-setup-storage
+cd ~/mmibnmapp
+unzip -o ~/storage/downloads/mmibnmapp_atualizacao_v170.zip
+git status --short
+git add extras.js index.html sw.js LEIA_ME_ATUALIZACAO_v170.txt
+git commit -m "v170: botao diminuto"
+git push
+
+Se o Termux disser que “unzip” não existe, rode: pkg install unzip -y
+Depois que o push concluir e o site publicar, feche e abra o app para carregar o cache v170.
