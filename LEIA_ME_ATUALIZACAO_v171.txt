@@ -1,0 +1,33 @@
+ATUALIZAÇÃO v171 — NOVO SETLIST COM EVENTOS PRÉ-CONFIGURADOS
+
+LINK DO ZIP NO CHAT:
+sandbox:/home/user/mmibnmapp_atualizacao_v171.zip
+
+O QUE MUDA
+- Ao criar um novo SETLIST, ele já vem com três eventos, nesta ordem: QUARTA-FEIRA, EBD no domingo e CULTO DA NOITE no domingo.
+- As datas avançam 7 dias em relação ao SETLIST mais recente. Se ainda não houver SETLIST anterior com data, usa a semana corrente como base.
+- Os eventos começam sem músicas e podem ser editados normalmente.
+- Mantém também a atualização do botão do dicionário: “Diminuto” (o acorde gerado continua com o símbolo º; º7 permanece separado).
+- Identificação e cache atualizados para v171.
+- Não requer SQL nem alteração no Supabase.
+
+ARQUIVOS INCLUÍDOS
+- culto.js
+- extras.js
+- index.html
+- sw.js
+- este LEIA-ME
+
+INSTALAÇÃO E PUBLICAÇÃO PELO TERMUX
+Baixe o ZIP deste chat para Downloads e execute:
+
+termux-setup-storage
+cd ~/mmibnmapp
+unzip -o ~/storage/downloads/mmibnmapp_atualizacao_v171.zip
+git status --short
+git add culto.js extras.js index.html sw.js LEIA_ME_ATUALIZACAO_v171.txt
+git commit -m "v171: novo setlist com eventos padrao"
+git push
+
+Se o Termux disser que “unzip” não existe, rode: pkg install unzip -y
+Depois que o push concluir e o site publicar, feche e abra o app para carregar o cache v171.

@@ -501,26 +501,64 @@ window.enviarPraPlaylist=function(musicaId){
     '<button class="mini-btn" style="display:block;width:100%;margin:8px 0;text-align:left;border-style:dashed" onclick="window.__envNova()">➕ Criar nova SETLIST</button>'+
     '<div class="modal-acts"><button class="btn btn-dark" onclick="fecharModal()">Cancelar</button></div>');
 };
-/* ---------- criar mais SETLISTs ---------- */
+/* ---------- novo SETLIST: replica a semana mais recente com +7 dias ---------- */
+function semanaSetlistPorData(iso){
+  const m=String(iso||'').slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return null;
+  const d=new Date(+m[1],+m[2]-1,+m[3]); if(Number.isNaN(d.getTime())) return null;
+  const seg=isoShift(iso, -((d.getDay()+6)%7));
+  return {seg,qua:isoShift(seg,2),dom:isoShift(seg,6)};
+}
+function semanaPadraoNovoSetlist(listas,agora){
+  if(!Array.isArray(listas)){ try{ listas=typeof listarSetlists==='function'?listarSetlists():[]; }catch(_){ listas=[]; } }
+  let hoje=(agora instanceof Date && !Number.isNaN(agora.getTime()))?new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()):new Date();
+  const hojeISO=hoje.getFullYear()+'-'+pad2b(hoje.getMonth()+1)+'-'+pad2b(hoje.getDate());
+  const segAtual=isoShift(hojeISO,-((hoje.getDay()+6)%7)), segMinima=segAtual;
+  let ultima='';
+  (listas||[]).forEach(x=>{
+    const sl=x&&x.sl&&typeof x.sl==='object'?x.sl:x; if(!sl) return;
+    const ds=(Array.isArray(sl.eventos)?sl.eventos:[]).map(ev=>String((ev&&ev.data)||'').slice(0,10)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const d=ds.length?ds[ds.length-1]:(/^\d{4}-\d{2}-\d{2}$/.test(String(sl.fim||'').slice(0,10))?String(sl.fim).slice(0,10):String(sl.inicio||'').slice(0,10));
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>ultima) ultima=d;
+  });
+  const ref=ultima?isoShift(ultima,7):isoShift(segMinima,2);
+  let semana=semanaSetlistPorData(ref)||semanaSetlistPorData(isoShift(segMinima,2));
+  const minima=semanaSetlistPorData(segMinima);
+  if(semana&&minima&&semana.seg<minima.seg) semana=minima;
+  return semana;
+}
+function eventosPadraoNovoSetlist(semana){
+  if(!semana) return [];
+  return [
+    {id:evtUid(),nome:'QUARTA-FEIRA',data:semana.qua,itens:[],concluido:false,concluido_em:null},
+    {id:evtUid(),nome:'EBD',data:semana.dom,itens:[],concluido:false,concluido_em:null},
+    {id:evtUid(),nome:'CULTO DA NOITE',data:semana.dom,itens:[],concluido:false,concluido_em:null}
+  ];
+}
 window.criarSetlistExtra=function(musicaId){
   if(!adm()) return;
+  const semanaInicial=semanaPadraoNovoSetlist();
   window.__criaSlConfirma=async function(){
     const nome=(((document.getElementById('nxNome')||{}).value)||'').trim().slice(0,60);
     if(!nome) return toast('Dê um nome para o SETLIST.');
-    const ini=String(((document.getElementById('nxIni')||{}).value)||'').slice(0,10);
-    const fim=String(((document.getElementById('nxFim')||{}).value)||'').slice(0,10);
+    const iniDigitada=String(((document.getElementById('nxIni')||{}).value)||'').slice(0,10);
+    const fimDigitado=String(((document.getElementById('nxFim')||{}).value)||'').slice(0,10);
+    const semanaEscolhida=semanaSetlistPorData(iniDigitada||fimDigitado)||semanaInicial;
+    const ini=iniDigitada||semanaEscolhida.qua;
+    let fim=fimDigitado||semanaEscolhida.dom;
+    if(fim<ini) fim=semanaEscolhida.dom;
     const chave='slx_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    const dados={inicio:ini,fim:fim,itens:[],tons:{},youtube:'',tema:'',textoBase:'',eventos:null,nome:nome};
+    const dados={inicio:ini,fim:fim,itens:[],tons:{},youtube:'',tema:'',textoBase:'',eventos:eventosPadraoNovoSetlist(semanaEscolhida),nome:nome};
     try{ await salvarConfig(chave,dados); }
     catch(err){ return toast('Erro ao criar: '+(err.message||err)); }
-    fecharModal(); toast('📌 SETLIST "'+nome+'" criado!');
+    fecharModal(); toast('📌 SETLIST "'+nome+'" criado com QUARTA-FEIRA, EBD e CULTO DA NOITE!');
     if(musicaId){ setTimeout(function(){ if(window.__envPasso2) window.__envPasso2(chave); else go('playlist',chave); },250); return; }
     go('playlist',chave);
   };
   abrirModal('<h3>➕ Novo SETLIST</h3>'+
+    '<div class="pl-dica">📅 Já vem com os três eventos na ordem padrão: quarta-feira, EBD no domingo e culto da noite no domingo. As datas avançam 7 dias em relação ao SETLIST mais recente.</div>'+
     '<div class="field"><label>Nome</label><input id="nxNome" type="text" maxlength="60" placeholder="Ex.: Ensaio especial, Retiro, Casamento…"></div>'+
-    '<div class="field"><label>Data início (opcional)</label><input id="nxIni" type="date"></div>'+
-    '<div class="field"><label>Data fim (opcional)</label><input id="nxFim" type="date"></div>'+
+    '<div class="field"><label>Data início (opcional)</label><input id="nxIni" type="date" value="'+e(semanaInicial.qua)+'"></div>'+
+    '<div class="field"><label>Data fim (opcional)</label><input id="nxFim" type="date" value="'+e(semanaInicial.dom)+'"></div>'+
     '<div class="modal-acts"><button class="btn btn-dark" onclick="fecharModal()">Cancelar</button><button class="btn btn-primary" onclick="window.__criaSlConfirma()">Criar SETLIST</button></div>');
 };
 /* ---------- evento novo direto no SETLIST aberto ---------- */
